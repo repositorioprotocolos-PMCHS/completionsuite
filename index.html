@@ -1,2415 +1,631 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CompletionSuite · v11</title>
-  <meta name="theme-color" content="#1F3864">
-  <link rel="manifest" id="manifest">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background: #EEF1F7;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 15px;
-      color: #0F172A;
-      -webkit-font-smoothing: antialiased;
-      letter-spacing: -.006em
-    }
-
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit
-    }
-
-    button {
-      cursor: pointer
-    }
-
-    [hidden] {
-      display: none !important
-    }
-
-    *:focus-visible {
-      outline: 2px solid #4A6DB5;
-      outline-offset: 2px
-    }
-
-    :root {
-      --marca: #1F3864;
-      --marca-2: #2E5496;
-      --marca-3: #4A6DB5;
-      --superficie: #fff;
-      --superficie-2: #F5F7FB;
-      --texto-2: #64748B;
-      --texto-3: #94A3B8;
-      --borde: rgba(15, 23, 42, .08);
-      --borde-2: rgba(15, 23, 42, .14);
-      --exito: #12823E;
-      --exito-bg: #E7F5EC;
-      --alerta: #B45309;
-      --alerta-bg: #FEF3C7;
-      --error: #B3261E;
-      --error-bg: #FDECEC;
-      --s1: 0 1px 2px rgba(15, 23, 42, .04), 0 2px 8px rgba(15, 23, 42, .06);
-      --s3: 0 24px 60px rgba(15, 23, 42, .18);
-      --resorte: cubic-bezier(.32, .72, 0, 1)
-    }
-
-    .login {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      background: linear-gradient(135deg, #1F3864 0%, #2E5496 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px
-    }
-
-    .login-card {
-      background: #fff;
-      border-radius: 20px;
-      padding: 40px;
-      width: min(420px, 100%);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
-      animation: in .4s var(--resorte)
-    }
-
-    @keyframes in {
-      from {
-        opacity: 0;
-        transform: translateY(20px)
-      }
-
-      to {
-        opacity: 1;
-        transform: none
-      }
-    }
-
-    .login-card .logo {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--marca), var(--marca-3));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 26px;
-      margin: 0 auto 20px
-    }
-
-    .login-card h2 {
-      margin: 0 0 6px;
-      font-size: 22px;
-      font-weight: 700;
-      text-align: center
-    }
-
-    .login-card p {
-      margin: 0 0 28px;
-      font-size: 14px;
-      color: var(--texto-2);
-      text-align: center
-    }
-
-    .login-card label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--texto-2);
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      margin-bottom: 6px
-    }
-
-    .login-card input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--borde-2);
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 16px
-    }
-
-    .login-card input:focus {
-      outline: none;
-      border-color: var(--marca);
-      box-shadow: 0 0 0 3px rgba(31, 56, 100, .12)
-    }
-
-    .login-card button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: var(--marca);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700
-    }
-
-    .login-card button:hover:not(:disabled) {
-      background: var(--marca-2)
-    }
-
-    .login-card .err {
-      padding: 10px 14px;
-      background: var(--error-bg);
-      color: var(--error);
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 16px;
-      display: none
-    }
-
-    .login-card .err.on {
-      display: block
-    }
-
-    .shell {
-      display: flex;
-      min-height: 100vh
-    }
-
-    .sidebar {
-      width: 280px;
-      background: var(--superficie);
-      border-right: 1px solid var(--borde);
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto
-    }
-
-    .brand {
-      padding: 20px;
-      border-bottom: 1px solid var(--borde);
-      display: flex;
-      align-items: center;
-      gap: 10px
-    }
-
-    .brand .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--marca), var(--marca-3));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 18px
-    }
-
-    .brand h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--texto-2)
-    }
-
-    .proy-sel {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--borde)
-    }
-
-    .proy-sel label {
-      font-size: 10px;
-      color: var(--texto-2);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      display: block;
-      margin-bottom: 6px
-    }
-
-    .proy-sel select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--borde-2);
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600
-    }
-
-    .nav {
-      flex: 1;
-      padding: 14px 10px;
-      overflow-y: auto
-    }
-
-    .nav-sec {
-      margin-bottom: 14px
-    }
-
-    .nav-sec-t {
-      font-size: 10px;
-      color: var(--texto-2);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      padding: 6px 10px;
-      margin-bottom: 4px
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .15s
-    }
-
-    .nav-link:hover {
-      background: var(--superficie-2)
-    }
-
-    .nav-link.activo {
-      background: var(--marca);
-      color: #fff;
-      font-weight: 600
-    }
-
-    .nav-link .ico {
-      width: 18px;
-      text-align: center
-    }
-
-    .nav-fase {
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--marca);
-      cursor: pointer;
-      user-select: none
-    }
-
-    .nav-disc {
-      padding: 5px 10px 5px 28px;
-      font-size: 12px;
-      color: var(--texto-2);
-      font-weight: 600;
-      cursor: pointer
-    }
-
-    .nav-sis {
-      padding: 4px 10px 4px 42px;
-      font-size: 12px;
-      color: var(--texto-2);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      border-radius: 6px
-    }
-
-    .nav-sis:hover {
-      background: var(--superficie-2);
-      color: #0F172A
-    }
-
-    .nav-sis.activo {
-      background: rgba(74, 109, 181, .12);
-      color: var(--marca);
-      font-weight: 600
-    }
-
-    .nav-sis .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--texto-3)
-    }
-
-    .foot {
-      padding: 14px 16px;
-      border-top: 1px solid var(--borde);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--texto-2)
-    }
-
-    .foot .av {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--marca-3), var(--marca));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 12px
-    }
-
-    .foot .inf {
-      flex: 1
-    }
-
-    .foot .inf b {
-      display: block;
-      font-size: 12px;
-      color: #0F172A;
-      font-weight: 600
-    }
-
-    .foot .out {
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: 6px;
-      background: var(--superficie-2);
-      font-size: 14px
-    }
-
-    .main {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, .82);
-      backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--borde);
-      padding: 14px 32px;
-      display: flex;
-      align-items: center;
-      gap: 12px
-    }
-
-    .topbar h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis
-    }
-
-    .topbar .acc {
-      display: flex;
-      gap: 8px;
-      align-items: center
-    }
-
-    /* Estado de conexión */
-    .conn-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--superficie-2);
-      color: var(--texto-2);
-      cursor: pointer;
-      transition: all .15s
-    }
-
-    .conn-badge.online {
-      background: var(--exito-bg);
-      color: var(--exito)
-    }
-
-    .conn-badge.offline {
-      background: var(--error-bg);
-      color: var(--error)
-    }
-
-    .conn-badge.sync {
-      background: var(--alerta-bg);
-      color: var(--alerta);
-      animation: pulse 1.5s infinite
-    }
-
-    .conn-badge .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor
-    }
-
-    .conn-badge:hover {
-      transform: translateY(-1px)
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 1
-      }
-
-      50% {
-        opacity: .65
-      }
-    }
-
-    .btn {
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--borde-2);
-      background: var(--superficie);
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all .15s
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--marca-3);
-      background: var(--superficie-2)
-    }
-
-    .btn.primario {
-      background: var(--marca);
-      border-color: var(--marca);
-      color: #fff
-    }
-
-    .btn.primario:hover:not(:disabled) {
-      background: var(--marca-2)
-    }
-
-    .btn.chico {
-      padding: 6px 10px;
-      font-size: 12px
-    }
-
-    .btn:disabled {
-      opacity: .45;
-      cursor: not-allowed
-    }
-
-    .notif-btn {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--borde-2);
-      border-radius: 9px;
-      background: var(--superficie);
-      font-size: 18px;
-      display: grid;
-      place-items: center
-    }
-
-    .notif-btn:hover {
-      background: var(--superficie-2)
-    }
-
-    .notif-badge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      min-width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: var(--error);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      padding: 0 4px;
-      border: 2px solid #fff
-    }
-
-    .notif-panel {
-      position: absolute;
-      top: 60px;
-      right: 32px;
-      width: 360px;
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: var(--s3);
-      z-index: 60;
-      max-height: 500px;
-      overflow-y: auto;
-      border: 1px solid var(--borde)
-    }
-
-    .notif-item {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--borde);
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      gap: 10px
-    }
-
-    .notif-item:hover {
-      background: var(--superficie-2)
-    }
-
-    .notif-item.leida {
-      opacity: .55
-    }
-
-    .notif-item .ico {
-      font-size: 18px;
-      flex-shrink: 0
-    }
-
-    .notif-item .txt {
-      flex: 1
-    }
-
-    .notif-item .txt b {
-      display: block;
-      font-size: 12px;
-      margin-bottom: 2px
-    }
-
-    .notif-item .txt small {
-      color: var(--texto-2);
-      font-size: 11px
-    }
-
-    .content {
-      flex: 1;
-      padding: 28px 32px 80px;
-      max-width: 1400px;
-      margin: 0 auto;
-      width: 100%
-    }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px
-    }
-
-    .kpi {
-      background: var(--superficie);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--s1);
-      position: relative;
-      overflow: hidden
-    }
-
-    .kpi::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      background: var(--marca-3)
-    }
-
-    .kpi.verde::after {
-      background: var(--exito)
-    }
-
-    .kpi.amarillo::after {
-      background: var(--alerta)
-    }
-
-    .kpi-val {
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--marca);
-      line-height: 1
-    }
-
-    .kpi-lbl {
-      font-size: 12px;
-      color: var(--texto-2);
-      margin-top: 8px;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      font-weight: 600
-    }
-
-    .card {
-      background: var(--superficie);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: var(--s1);
-      margin-bottom: 20px
-    }
-
-    .card-h {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap
-    }
-
-    .card-h h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      flex: 1
-    }
-
-    .tabla {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px
-    }
-
-    .tabla th {
-      text-align: left;
-      padding: 10px 12px;
-      background: var(--superficie-2);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: var(--texto-2);
-      border-bottom: 1px solid var(--borde)
-    }
-
-    .tabla td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--borde)
-    }
-
-    .tabla tr:hover td {
-      background: var(--superficie-2)
-    }
-
-    .barra {
-      display: inline-block;
-      width: 120px;
-      height: 6px;
-      background: var(--superficie-2);
-      border-radius: 999px;
-      overflow: hidden;
-      vertical-align: middle;
-      margin-right: 8px
-    }
-
-    .barra span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--marca-3), var(--marca))
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase
-    }
-
-    .pill.ok {
-      background: var(--exito-bg);
-      color: var(--exito)
-    }
-
-    .pill.curso {
-      background: var(--alerta-bg);
-      color: var(--alerta)
-    }
-
-    .pill.vacio {
-      background: var(--superficie-2);
-      color: var(--texto-2)
-    }
-
-    .protocolo {
-      max-width: 1200px;
-      margin: 0 auto
-    }
-
-    .prot-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap
-    }
-
-    .prot-title {
-      flex: 1;
-      min-width: 0
-    }
-
-    .prot-title h2 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis
-    }
-
-    .prot-title p {
-      margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--texto-2)
-    }
-
-    .hoja-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px
-    }
-
-    .hoja {
-      width: 210mm;
-      min-height: 297mm;
-      background: #fff;
-      box-shadow: var(--s3);
-      padding: 15mm 15mm 20mm;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 10pt;
-      color: #111;
-      position: relative;
-      display: flex;
-      flex-direction: column
-    }
-
-    .hoja-cont {
-      flex: 1;
-      position: relative
-    }
-
-    .hoja-enc {
-      display: grid;
-      grid-template-columns: 30mm 1fr 30mm;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--marca);
-      margin-bottom: 14px
-    }
-
-    .hoja-logo {
-      height: 22mm;
-      border: 1px solid #ccc;
-      border-radius: 3px;
-      display: grid;
-      place-items: center;
-      font-size: 7pt;
-      color: #999;
-      background: #fafafa;
-      text-align: center;
-      font-weight: 600;
-      padding: 4px
-    }
-
-    .hoja-tit {
-      text-align: center
-    }
-
-    .hoja-tit h1 {
-      margin: 0;
-      font-size: 13pt;
-      font-weight: 700;
-      color: var(--marca)
-    }
-
-    .hoja-tit p {
-      margin: 2px 0 0;
-      font-size: 9pt;
-      color: #444
-    }
-
-    .hoja-info {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      margin-bottom: 14px;
-      border: 1px solid #333
-    }
-
-    .hoja-info>div {
-      padding: 5px 8px;
-      border-right: 1px solid #333;
-      font-size: 8.5pt
-    }
-
-    .hoja-info>div:last-child {
-      border-right: none
-    }
-
-    .hoja-info label {
-      display: block;
-      font-size: 7pt;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: #666;
-      margin-bottom: 2px;
-      font-weight: 600
-    }
-
-    .hoja-info .val {
-      font-family: ui-monospace, monospace;
-      font-size: 9.5pt;
-      font-weight: 700;
-      color: var(--marca)
-    }
-
-    .hoja-sec {
-      margin-bottom: 16px
-    }
-
-    .hoja-sec-t {
-      background: var(--marca);
-      color: #fff;
-      padding: 5px 10px;
-      font-size: 9pt;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 8px
-    }
-
-    .hoja-campos {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px 14px
-    }
-
-    .campo {
-      display: flex;
-      flex-direction: column;
-      gap: 3px
-    }
-
-    .campo label {
-      font-size: 8pt;
-      color: #555;
-      font-weight: 600
-    }
-
-    .campo input,
-    .campo textarea {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #c9ccd4;
-      border-radius: 3px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 9.5pt;
-      color: #0000CD;
-      font-weight: 700;
-      background: #fff
-    }
-
-    .campo input:focus,
-    .campo textarea:focus {
-      outline: none;
-      border-color: var(--marca-3);
-      background: #FFFBCC
-    }
-
-    .campo.ancho {
-      grid-column: 1/-1
-    }
-
-    .campo-ops {
-      display: flex;
-      gap: 14px;
-      padding: 5px 0;
-      flex-wrap: wrap
-    }
-
-    .campo-op {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 9pt;
-      font-weight: 500
-    }
-
-    .hoja-tabla {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 8.5pt;
-      margin-top: 6px
-    }
-
-    .hoja-tabla th {
-      background: var(--superficie-2);
-      padding: 6px 8px;
-      border: 1px solid #333;
-      font-weight: 700;
-      text-align: left;
-      font-size: 8pt
-    }
-
-    .hoja-tabla td {
-      padding: 5px 8px;
-      border: 1px solid #666;
-      font-size: 9pt
-    }
-
-    .hoja-tabla td input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: 9pt;
-      color: #0000CD;
-      font-weight: 700;
-      padding: 2px
-    }
-
-    .hoja-firmas {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-top: 30px
-    }
-
-    .firma-bq {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 4px
-    }
-
-    .firma-cv {
-      height: 60px;
-      border-bottom: 1px solid #333;
-      position: relative;
-      background: #fff;
-      cursor: pointer;
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center
-    }
-
-    .firma-cv.vacia::after {
-      content: 'Firmar aquí';
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 8pt;
-      color: #bbb;
-      font-style: italic
-    }
-
-    .firma-cv.blog {
-      cursor: not-allowed;
-      opacity: .6
-    }
-
-    .firma-cv .ok {
-      position: absolute;
-      top: -8px;
-      right: -4px;
-      background: var(--exito);
-      color: #fff;
-      font-size: 9px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-weight: 700
-    }
-
-    .firma-n {
-      font-size: 8pt;
-      color: #444;
-      font-weight: 600
-    }
-
-    .firma-r {
-      font-size: 7pt;
-      color: #888;
-      text-transform: uppercase;
-      letter-spacing: .04em
-    }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, .45);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px
-    }
-
-    .modal-caja {
-      background: #fff;
-      border-radius: 22px;
-      box-shadow: var(--s3);
-      max-width: 640px;
-      width: 100%;
-      padding: 28px;
-      max-height: 92vh;
-      overflow: auto;
-      animation: in .3s var(--resorte)
-    }
-
-    .modal-caja.grande {
-      max-width: 900px
-    }
-
-    .modal-caja h3 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      font-weight: 700
-    }
-
-    .modal-caja .nota {
-      margin: 0 0 18px;
-      color: var(--texto-2);
-      font-size: 13px
-    }
-
-    .modal-acc {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      margin-top: 22px;
-      flex-wrap: wrap
-    }
-
-    .firma-pad {
-      border: 2px dashed var(--borde-2);
-      border-radius: 12px;
-      background: var(--superficie-2);
-      height: 200px;
-      position: relative;
-      overflow: hidden;
-      touch-action: none
-    }
-
-    .firma-pad canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair
-    }
-
-    .firma-pad .ph {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      color: var(--texto-3);
-      font-size: 14px;
-      pointer-events: none;
-      font-style: italic
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, .95);
-      color: #fff;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 500;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, .3);
-      z-index: 200;
-      animation: tin .3s var(--resorte)
-    }
-
-    .toast.exito {
-      background: rgba(18, 130, 62, .95)
-    }
-
-    .toast.error {
-      background: rgba(179, 38, 30, .95)
-    }
-
-    .toast.alerta {
-      background: rgba(180, 83, 9, .95)
-    }
-
-    @keyframes tin {
-      from {
-        opacity: 0;
-        transform: translate(-50%, 20px)
-      }
-
-      to {
-        opacity: 1;
-        transform: translate(-50%, 0)
-      }
-    }
-
-    .load {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, .5);
-      backdrop-filter: blur(4px);
-      z-index: 300;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      gap: 10px
-    }
-
-    .load::before {
-      content: '';
-      width: 24px;
-      height: 24px;
-      border: 3px solid rgba(255, 255, 255, .3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin .8s linear infinite
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg)
-      }
-    }
-
-    .hash-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: ui-monospace, monospace
-    }
-
-    .hash-badge.ok {
-      background: var(--exito-bg);
-      color: var(--exito)
-    }
-
-    .hash-badge.pend {
-      background: var(--alerta-bg);
-      color: var(--alerta)
-    }
-
-    @media(max-width:900px) {
-      .shell {
-        flex-direction: column
-      }
-
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative
-      }
-
-      .content {
-        padding: 20px 16px 60px
-      }
-
-      .hoja {
-        width: 100%;
-        max-width: 100%;
-        min-height: auto;
-        padding: 10mm
-      }
-
-      .hoja-enc {
-        grid-template-columns: 22mm 1fr 22mm
-      }
-
-      .hoja-info {
-        grid-template-columns: repeat(2, 1fr)
-      }
-
-      .hoja-info>div:nth-child(2) {
-        border-right: none
-      }
-
-      .hoja-info>div:nth-child(1),
-      .hoja-info>div:nth-child(2) {
-        border-bottom: 1px solid #333
-      }
-
-      .hoja-campos {
-        grid-template-columns: 1fr
-      }
-
-      .hoja-firmas {
-        grid-template-columns: 1fr;
-        gap: 20px
-      }
-
-      .notif-panel {
-        right: 16px;
-        left: 16px;
-        width: auto
-      }
-    }
-
-    @media print {
-      body {
-        background: #fff
-      }
-
-      .sidebar,
-      .topbar,
-      .prot-top,
-      .toast,
-      .modal,
-      .no-print,
-      .login,
-      .notif-panel,
-      .load,
-      .conn-badge {
-        display: none !important
-      }
-
-      .shell {
-        display: block
-      }
-
-      .content {
-        padding: 0;
-        max-width: none
-      }
-
-      .hoja-wrap {
-        gap: 0
-      }
-
-      .hoja {
-        box-shadow: none;
-        width: 210mm;
-        min-height: 297mm;
-        padding: 15mm 15mm 20mm;
-        margin: 0;
-        break-after: page
-      }
-
-      .campo input,
-      .campo textarea,
-      .hoja-tabla td input {
-        background: transparent !important;
-        color: #0000CD !important;
-        font-weight: 700 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact
-      }
-    }
-
-    @page {
-      size: A4;
-      margin: 0
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CompletionSuite · v12 (Excel + Biblioteca)</title>
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" id="manifest">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#EEF1F7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;font-size:15px;color:#0F172A;-webkit-font-smoothing:antialiased;letter-spacing:-.006em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+*:focus-visible{outline:2px solid #4A6DB5;outline-offset:2px}
+:root{--marca:#1F3864;--marca-2:#2E5496;--marca-3:#4A6DB5;--superficie:#fff;--superficie-2:#F5F7FB;--texto-2:#64748B;--texto-3:#94A3B8;--borde:rgba(15,23,42,.08);--borde-2:rgba(15,23,42,.14);--exito:#12823E;--exito-bg:#E7F5EC;--alerta:#B45309;--alerta-bg:#FEF3C7;--error:#B3261E;--error-bg:#FDECEC;--s1:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.06);--s3:0 24px 60px rgba(15,23,42,.18);--resorte:cubic-bezier(.32,.72,0,1)}
+
+/* (Los estilos CSS son los mismos que la v11, para mantener el diseño) */
+.login{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#1F3864 0%,#2E5496 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);animation:in .4s var(--resorte)}
+@keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.login-card .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--marca),var(--marca-3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px;margin:0 auto 20px}
+.login-card h2{margin:0 0 6px;font-size:22px;font-weight:700;text-align:center}
+.login-card p{margin:0 0 28px;font-size:14px;color:var(--texto-2);text-align:center}
+.login-card label{display:block;font-size:11px;font-weight:600;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.login-card input{width:100%;padding:12px 14px;border:1px solid var(--borde-2);border-radius:10px;font-size:14px;margin-bottom:16px}
+.login-card input:focus{outline:none;border-color:var(--marca);box-shadow:0 0 0 3px rgba(31,56,100,.12)}
+.login-card button{width:100%;padding:13px;border:none;border-radius:10px;background:var(--marca);color:#fff;font-size:14px;font-weight:700}
+.login-card button:hover:not(:disabled){background:var(--marca-2)}
+.login-card .err{padding:10px 14px;background:var(--error-bg);color:var(--error);border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+.login-card .err.on{display:block}
+
+.shell{display:flex;min-height:100vh}
+.sidebar{width:280px;background:var(--superficie);border-right:1px solid var(--borde);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:20px;border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--marca),var(--marca-3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.brand h2{margin:0;font-size:15px;font-weight:700}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--texto-2)}
+.proy-sel{padding:14px 16px;border-bottom:1px solid var(--borde)}
+.proy-sel label{font-size:10px;color:var(--texto-2);font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px}
+.proy-sel select{width:100%;padding:9px 12px;border:1px solid var(--borde-2);border-radius:9px;font-size:13px;font-weight:600}
+.nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-sec{margin-bottom:14px}
+.nav-sec-t{font-size:10px;color:var(--texto-2);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;margin-bottom:4px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13px;cursor:pointer;transition:background .15s}
+.nav-link:hover{background:var(--superficie-2)}
+.nav-link.activo{background:var(--marca);color:#fff;font-weight:600}
+.nav-link .ico{width:18px;text-align:center}
+.nav-fase{padding:8px 10px;font-size:12px;font-weight:700;color:var(--marca);cursor:pointer;user-select:none}
+.nav-disc{padding:5px 10px 5px 28px;font-size:12px;color:var(--texto-2);font-weight:600;cursor:pointer}
+.nav-sis{padding:4px 10px 4px 42px;font-size:12px;color:var(--texto-2);display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:6px}
+.nav-sis:hover{background:var(--superficie-2);color:#0F172A}
+.nav-sis.activo{background:rgba(74,109,181,.12);color:var(--marca);font-weight:600}
+.nav-sis .dot{width:6px;height:6px;border-radius:50%;background:var(--texto-3)}
+.foot{padding:14px 16px;border-top:1px solid var(--borde);display:flex;align-items:center;gap:10px;font-size:11px;color:var(--texto-2)}
+.foot .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--marca-3),var(--marca));color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.foot .inf{flex:1}
+.foot .inf b{display:block;font-size:12px;color:#0F172A;font-weight:600}
+.foot .out{width:28px;height:28px;border:none;border-radius:6px;background:var(--superficie-2);font-size:14px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--borde);padding:14px 32px;display:flex;align-items:center;gap:12px}
+.topbar h1{margin:0;font-size:20px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .acc{display:flex;gap:8px;align-items:center}
+.conn-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;background:var(--superficie-2);color:var(--texto-2);cursor:pointer}
+.conn-badge.online{background:var(--exito-bg);color:var(--exito)}
+.conn-badge.offline{background:var(--error-bg);color:var(--error)}
+.conn-badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+.btn{padding:8px 14px;border-radius:9px;border:1px solid var(--borde-2);background:var(--superficie);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn:hover:not(:disabled){border-color:var(--marca-3);background:var(--superficie-2)}
+.btn.primario{background:var(--marca);border-color:var(--marca);color:#fff}
+.btn.primario:hover:not(:disabled){background:var(--marca-2)}
+.btn.chico{padding:6px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.content{flex:1;padding:28px 32px 80px;max-width:1400px;margin:0 auto;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--superficie);border-radius:16px;padding:20px;box-shadow:var(--s1);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--marca-3)}
+.kpi.verde::after{background:var(--exito)}
+.kpi.amarillo::after{background:var(--alerta)}
+.kpi-val{font-size:32px;font-weight:700;color:var(--marca);line-height:1}
+.kpi-lbl{font-size:12px;color:var(--texto-2);margin-top:8px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.card{background:var(--superficie);border-radius:16px;padding:22px;box-shadow:var(--s1);margin-bottom:20px}
+.card-h{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-h h3{margin:0;font-size:15px;font-weight:700;flex:1}
+
+.tabla{width:100%;border-collapse:collapse;font-size:13px}
+.tabla th{text-align:left;padding:10px 12px;background:var(--superficie-2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-2);border-bottom:1px solid var(--borde)}
+.tabla td{padding:10px 12px;border-bottom:1px solid var(--borde)}
+.tabla tr:hover td{background:var(--superficie-2)}
+.barra{display:inline-block;width:120px;height:6px;background:var(--superficie-2);border-radius:999px;overflow:hidden;vertical-align:middle;margin-right:8px}
+.barra span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--marca-3),var(--marca))}
+.pill{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase}
+.pill.ok{background:var(--exito-bg);color:var(--exito)}
+.pill.curso{background:var(--alerta-bg);color:var(--alerta)}
+.pill.vacio{background:var(--superficie-2);color:var(--texto-2)}
+
+/* Estilos para la nueva Biblioteca de Protocolos */
+.bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.bib-card{background:var(--superficie);border-radius:14px;padding:20px;box-shadow:var(--s1);border-left:4px solid var(--marca-3);cursor:pointer;transition:transform .2s}
+.bib-card:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.bib-cod{font-family:monospace;font-size:11px;color:var(--marca-3);font-weight:700;margin-bottom:6px}
+.bib-name{font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.2}
+.bib-meta{font-size:12px;color:var(--texto-2);display:flex;gap:10px}
+
+.protocolo{max-width:1200px;margin:0 auto}
+.prot-top{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.prot-title{flex:1;min-width:0}
+.prot-title h2{margin:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prot-title p{margin:2px 0 0;font-size:13px;color:var(--texto-2)}
+.hoja-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+.hoja{width:210mm;min-height:297mm;background:#fff;box-shadow:var(--s3);padding:15mm 15mm 20mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#111;position:relative;display:flex;flex-direction:column}
+.hoja-cont{flex:1;position:relative}
+.hoja-enc{display:grid;grid-template-columns:30mm 1fr 30mm;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--marca);margin-bottom:14px}
+.hoja-logo{height:22mm;border:1px solid #ccc;border-radius:3px;display:grid;place-items:center;font-size:7pt;color:#999;background:#fafafa;text-align:center;font-weight:600;padding:4px}
+.hoja-tit{text-align:center}
+.hoja-tit h1{margin:0;font-size:13pt;font-weight:700;color:var(--marca)}
+.hoja-tit p{margin:2px 0 0;font-size:9pt;color:#444}
+.hoja-info{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px;border:1px solid #333}
+.hoja-info>div{padding:5px 8px;border-right:1px solid #333;font-size:8.5pt}
+.hoja-info>div:last-child{border-right:none}
+.hoja-info label{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.04em;color:#666;margin-bottom:2px;font-weight:600}
+.hoja-info .val{font-family:ui-monospace,monospace;font-size:9.5pt;font-weight:700;color:var(--marca)}
+.hoja-sec{margin-bottom:16px}
+.hoja-sec-t{background:var(--marca);color:#fff;padding:5px 10px;font-size:9pt;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+.hoja-campos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px}
+.campo{display:flex;flex-direction:column;gap:3px}
+.campo label{font-size:8pt;color:#555;font-weight:600}
+.campo input,.campo textarea{width:100%;padding:6px 8px;border:1px solid #c9ccd4;border-radius:3px;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#0000CD;font-weight:700;background:#fff}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--marca-3);background:#FFFBCC}
+.campo.ancho{grid-column:1/-1}
+.campo-ops{display:flex;gap:14px;padding:5px 0;flex-wrap:wrap}
+.campo-op{display:inline-flex;align-items:center;gap:5px;font-size:9pt;font-weight:500}
+.hoja-tabla{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}
+.hoja-tabla th{background:var(--superficie-2);padding:6px 8px;border:1px solid #333;font-weight:700;text-align:left;font-size:8pt}
+.hoja-tabla td{padding:5px 8px;border:1px solid #666;font-size:9pt}
+.hoja-tabla td input{width:100%;border:none;background:transparent;font-family:inherit;font-size:9pt;color:#0000CD;font-weight:700;padding:2px}
+.hoja-firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.firma-bq{text-align:center;display:flex;flex-direction:column;gap:4px}
+.firma-cv{height:60px;border-bottom:1px solid #333;position:relative;background:#fff;cursor:pointer;background-size:contain;background-repeat:no-repeat;background-position:center}
+.firma-cv.vacia::after{content:'Firmar aquí';position:absolute;inset:0;display:grid;place-items:center;font-size:8pt;color:#bbb;font-style:italic}
+.firma-cv.blog{cursor:not-allowed;opacity:.6}
+.firma-cv .ok{position:absolute;top:-8px;right:-4px;background:var(--exito);color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:700}
+.firma-n{font-size:8pt;color:#444;font-weight:600}
+.firma-r{font-size:7pt;color:#888;text-transform:uppercase;letter-spacing:.04em}
+
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-caja{background:#fff;border-radius:22px;box-shadow:var(--s3);max-width:640px;width:100%;padding:28px;max-height:92vh;overflow:auto;animation:in .3s var(--resorte)}
+.modal-caja.grande{max-width:900px}
+.modal-caja h3{margin:0 0 6px;font-size:20px;font-weight:700}
+.modal-caja .nota{margin:0 0 18px;color:var(--texto-2);font-size:13px}
+.modal-acc{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+.firma-pad{border:2px dashed var(--borde-2);border-radius:12px;background:var(--superficie-2);height:200px;position:relative;overflow:hidden;touch-action:none}
+.firma-pad canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.firma-pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--texto-3);font-size:14px;pointer-events:none;font-style:italic}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 12px 32px rgba(15,23,42,.3);z-index:200;animation:tin .3s var(--resorte)}
+.toast.exito{background:rgba(18,130,62,.95)}
+.toast.error{background:rgba(179,38,30,.95)}
+.toast.alerta{background:rgba(180,83,9,.95)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+
+.load{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;gap:10px}
+.load::before{content:'';width:24px;height:24px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hash-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;font-family:ui-monospace,monospace}
+.hash-badge.ok{background:var(--exito-bg);color:var(--exito)}
+.hash-badge.pend{background:var(--alerta-bg);color:var(--alerta)}
+
+@media(max-width:900px){
+  .shell{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}
+  .content{padding:20px 16px 60px}.hoja{width:100%;max-width:100%;min-height:auto;padding:10mm}
+  .hoja-enc{grid-template-columns:22mm 1fr 22mm}.hoja-info{grid-template-columns:repeat(2,1fr)}
+  .hoja-info>div:nth-child(2){border-right:none}
+  .hoja-info>div:nth-child(1),.hoja-info>div:nth-child(2){border-bottom:1px solid #333}
+  .hoja-campos{grid-template-columns:1fr}.hoja-firmas{grid-template-columns:1fr;gap:20px}
+  .notif-panel{right:16px;left:16px;width:auto}
+}
+@media print{
+  body{background:#fff}.sidebar,.topbar,.prot-top,.toast,.modal,.no-print,.login,.notif-panel,.load,.conn-badge{display:none!important}
+  .shell{display:block}.content{padding:0;max-width:none}
+  .hoja-wrap{gap:0}.hoja{box-shadow:none;width:210mm;min-height:297mm;padding:15mm 15mm 20mm;margin:0;break-after:page}
+  .campo input,.campo textarea,.hoja-tabla td input{background:transparent!important;color:#0000CD!important;font-weight:700!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:A4;margin:0}
+</style>
 </head>
-
 <body>
 
-  <div class="login" id="login">
-    <div class="login-card">
-      <div class="logo">C</div>
-      <h2>CompletionSuite</h2>
-      <p>Ingresa tus credenciales</p>
-      <div class="err" id="login-err"></div>
-      <label>Email</label>
-      <input type="email" id="login-email" placeholder="tu@email.com">
-      <label>Contraseña</label>
-      <input type="password" id="login-pass" placeholder="••••••••">
-      <button id="login-btn">Iniciar sesión</button>
-    </div>
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="logo">C</div>
+    <h2>CompletionSuite</h2>
+    <p>Ingresa tus credenciales</p>
+    <div class="err" id="login-err"></div>
+    <label>Email</label>
+    <input type="email" id="login-email" placeholder="tu@email.com">
+    <label>Contraseña</label>
+    <input type="password" id="login-pass" placeholder="••••••••">
+    <button id="login-btn">Iniciar sesión</button>
   </div>
+</div>
 
-  <div class="shell" id="app" hidden>
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo">C</div>
-        <div>
-          <h2>CompletionSuite</h2>
-          <p>v11 · Offline-First</p>
-        </div>
+<!-- APP PRINCIPAL -->
+<div class="shell" id="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">C</div><div><h2>CompletionSuite</h2><p>v12 · Biblioteca Excel</p></div></div>
+    <div class="proy-sel"><label>Proyecto activo</label><select id="sel-proy"></select></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h1 id="title">Dashboard</h1>
+      <div class="acc">
+        <span class="conn-badge" id="conn-badge"><span class="dot"></span> Detectando…</span>
+        <button class="btn primario" id="btn-print">🖨️ Imprimir</button>
       </div>
-      <div class="proy-sel"><label>Proyecto activo</label><select id="sel-proy"></select></div>
-      <nav class="nav" id="nav"></nav>
-      <div class="foot" id="foot"></div>
-    </aside>
-    <main class="main">
-      <div class="topbar">
-        <h1 id="title">Dashboard</h1>
-        <div class="acc">
-          <span class="conn-badge" id="conn-badge"><span class="dot"></span> Detectando…</span>
-          <button class="notif-btn" id="notif-btn">🔔<span class="notif-badge" id="notif-badge" hidden>0</span></button>
-          <button class="btn primario" id="btn-print">🖨️ Imprimir</button>
-        </div>
-      </div>
-      <div class="notif-panel" id="notif-panel" hidden></div>
-      <div class="content" id="content"></div>
-    </main>
-  </div>
-
-  <div class="modal" id="m-firma" hidden>
-    <div class="modal-caja">
-      <h3>Firma</h3>
-      <p class="nota">Se guardará con hash SHA-256 verificable en servidor.</p>
-      <div class="firma-pad" id="firma-pad"><canvas id="firma-cv"></canvas>
-        <div class="ph">Dibuja tu firma</div>
-      </div>
-      <div class="modal-acc"><button class="btn" id="f-limpiar">Limpiar</button><button class="btn"
-          id="f-cancelar">Cancelar</button><button class="btn primario" id="f-aplicar">Aplicar</button></div>
     </div>
-  </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
 
-  <div class="modal" id="m-punch" hidden>
-    <div class="modal-caja grande">
-      <h3>Punch List</h3>
-      <div id="punch-body"></div>
-      <div class="modal-acc"><button class="btn" id="p-cerrar">Cerrar</button><button class="btn primario"
-          id="p-guardar">Guardar</button></div>
-    </div>
-  </div>
+<!-- MODAL DE FIRMA -->
+<div class="modal" id="m-firma" hidden><div class="modal-caja">
+  <h3>Firma</h3><p class="nota">Se guardará con hash SHA-256 verificable en servidor.</p>
+  <div class="firma-pad" id="firma-pad"><canvas id="firma-cv"></canvas><div class="ph">Dibuja tu firma</div></div>
+  <div class="modal-acc"><button class="btn" id="f-limpiar">Limpiar</button><button class="btn" id="f-cancelar">Cancelar</button><button class="btn primario" id="f-aplicar">Aplicar</button></div>
+</div></div>
 
-  <div class="modal" id="m-check" hidden>
-    <div class="modal-caja grande">
-      <h3>Revisión previa</h3>
-      <div id="check-body"></div>
-      <div class="modal-acc"><button class="btn" id="c-cerrar">Cerrar</button><button class="btn primario"
-          id="c-imprimir">🖨️ Imprimir</button></div>
-    </div>
-  </div>
+<!-- MODAL DE PUNCH LIST -->
+<div class="modal" id="m-punch" hidden><div class="modal-caja grande">
+  <h3>Punch List</h3><div id="punch-body"></div>
+  <div class="modal-acc"><button class="btn" id="p-cerrar">Cerrar</button><button class="btn primario" id="p-guardar">Guardar</button></div>
+</div></div>
 
-  <script>
-    /* ============================================================
-       CONFIG
-       ============================================================ */
-    const SUPABASE_URL = 'https://exngjtjsydjpzfhqxnni.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_epWgKaZDpBro05kjiaiQUA_t2oCwlEx';
+<!-- MODAL DE CHECK -->
+<div class="modal" id="m-check" hidden><div class="modal-caja grande">
+  <h3>Revisión previa</h3><div id="check-body"></div>
+  <div class="modal-acc"><button class="btn" id="c-cerrar">Cerrar</button><button class="btn primario" id="c-imprimir">🖨️ Imprimir</button></div>
+</div></div>
 
-    const { createClient } = supabase;
-    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true }
-    });
+<!-- MODAL DE IMPORTAR EXCEL -->
+<div class="modal" id="m-import" hidden><div class="modal-caja">
+  <h3>Importar Protocolo desde Excel</h3>
+  <p class="nota">Sube un archivo .xlsx con las columnas: Código, Nombre, Fase, Disciplina, Sección, Campo, Tipo, Opciones.</p>
+  <input type="file" id="excel-file" accept=".xlsx, .xls" style="margin-bottom:20px; display:block;">
+  <div class="modal-acc"><button class="btn" id="i-cerrar">Cancelar</button><button class="btn primario" id="i-procesar">Procesar e Importar</button></div>
+</div></div>
 
-    /* ============================================================
-       ESTADO
-       ============================================================ */
-    const S = {
-      user: null, profile: null, proyId: null, vista: { tipo: 'dashboard' },
-      proyectos: [], fases: [], disciplinas: [], sistemas: [], actividades: [],
-      protocolos: [], itrs: [], punch: [], perfiles: [], notifs: [],
-      faseCol: {}, discCol: {},
-      offline: !navigator.onLine,
-      queueCount: 0
-    };
+<script>
+/* ============================================================
+   CONFIGURACIÓN SUPABASE (Mantén tus llaves aquí)
+   ============================================================ */
+const SUPABASE_URL = 'https://exngjtjsydjozfhoqxnnl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_epWgKaZDpBro05kj1aiQUA_t2oCwIEx'; // Reemplaza con tu llave real
 
-    const ROLES = {
-      admin: { nombre: 'Administrador', permisos: ['*'] },
-      supervisor: { nombre: 'Supervisor', permisos: ['ver_analytics', 'ver_auditoria', 'editar', 'firmar', 'crear_sistema', 'cerrar_punch'] },
-      ejecutor: { nombre: 'Ejecutor', permisos: ['editar'] }
-    };
-    const puede = p => S.profile && (ROLES[S.profile.rol]?.permisos.includes('*') || ROLES[S.profile.rol]?.permisos.includes(p));
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
 
-    /* ============================================================
-       HELPERS
-       ============================================================ */
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const uid = (p = '') => p + Math.random().toString(36).slice(2, 9);
-    const fmtFecha = iso => iso ? new Date(iso).toLocaleString('es-CL') : '—';
+/* ============================================================
+   ESTADO GLOBAL
+   ============================================================ */
+const S = {
+  user:null, profile:null, proyId:null, vista:{tipo:'dashboard'},
+  proyectos:[], fases:[], disciplinas:[], sistemas:[], actividades:[],
+  protocolos:[], itrs:[], punch:[], perfiles:[],
+  faseCol:{}, discCol:{}
+};
 
-    function toast(msg, tipo = '') {
-      const prev = document.querySelector('.toast'); if (prev) prev.remove();
-      const el = document.createElement('div');
-      el.className = 'toast' + (tipo ? ' ' + tipo : ''); el.textContent = msg;
-      document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
-    }
+const ROLES = {
+  admin:{nombre:'Administrador', permisos:['*']},
+  supervisor:{nombre:'Supervisor', permisos:['ver_analytics','editar','firmar']},
+  ejecutor:{nombre:'Ejecutor', permisos:['editar']}
+};
+const puede = p => S.profile && (ROLES[S.profile.rol]?.permisos.includes('*') || ROLES[S.profile.rol]?.permisos.includes(p));
 
-    function load(on) {
-      let el = document.getElementById('load');
-      if (on) {
-        if (!el) { el = document.createElement('div'); el.id = 'load'; el.className = 'load'; el.textContent = 'Procesando…'; document.body.appendChild(el); }
-      } else if (el) el.remove();
-    }
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const uid = (p='')=>p+Math.random().toString(36).slice(2,9);
+const fmtFecha = iso => iso ? new Date(iso).toLocaleString('es-CL') : '—';
 
-    async function sha256(t) {
-      const b = new TextEncoder().encode(t);
-      const h = await crypto.subtle.digest('SHA-256', b);
-      return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join('');
-    }
+function toast(msg, tipo=''){
+  const prev = document.querySelector('.toast'); if(prev) prev.remove();
+  const el = document.createElement('div');
+  el.className = 'toast'+(tipo?' '+tipo:''); el.textContent = msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
+}
 
-    /* ============================================================
-       OFFLINE QUEUE (IndexedDB)
-       ============================================================ */
-    const DB_NAME = 'csuite-offline';
-    const DB_VERSION = 1;
-    const STORE_QUEUE = 'queue';
-    let dbPromise = null;
+function load(on){
+  let el = document.getElementById('load');
+  if(on){
+    if(!el){ el = document.createElement('div'); el.id='load'; el.className='load'; el.textContent='Procesando…'; document.body.appendChild(el); }
+  } else if(el) el.remove();
+}
 
-    function openDB() {
-      if (dbPromise) return dbPromise;
-      dbPromise = new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = e => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_QUEUE)) {
-            const store = db.createObjectStore(STORE_QUEUE, { keyPath: 'id' });
-            store.createIndex('timestamp', 'timestamp');
-            store.createIndex('status', 'status');
-          }
-        };
-        req.onsuccess = e => resolve(e.target.result);
-        req.onerror = e => reject(e.target.error);
-      });
-      return dbPromise;
-    }
+async function sha256(t){
+  const b = new TextEncoder().encode(t);
+  const h = await crypto.subtle.digest('SHA-256', b);
+  return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
 
-    async function dbAdd(op) {
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_QUEUE, 'readwrite');
-        tx.objectStore(STORE_QUEUE).put(op);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
+/* ============================================================
+   AUTH & DATOS
+   ============================================================ */
+async function login(email, pass){
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error) return {ok:false, error:error.message};
+  S.user = data.user;
+  const { data: prof } = await sb.from('profiles').select('*').eq('id', S.user.id).single();
+  S.profile = prof;
+  return {ok:true};
+}
 
-    async function dbGetAll() {
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_QUEUE, 'readonly');
-        const req = tx.objectStore(STORE_QUEUE).getAll();
-        req.onsuccess = () => res(req.result);
-        req.onerror = () => rej(req.error);
-      });
-    }
+async function cargarDatos(){
+  if(!navigator.onLine) { toast('Sin conexión', 'error'); return; }
+  try {
+    const [p,f,d,s,a,pr,i,pu,pe] = await Promise.all([
+      sb.from('proyectos').select('*').order('nombre'),
+      sb.from('fases').select('*').order('orden'),
+      sb.from('disciplinas').select('*').order('orden'),
+      sb.from('sistemas').select('*').order('orden'),
+      sb.from('actividades').select('*').order('orden'),
+      sb.from('protocolos').select('*'),
+      sb.from('itrs').select('*'),
+      sb.from('punch_list').select('*'),
+      sb.from('profiles').select('*')
+    ]);
+    S.proyectos = p.data||[]; S.fases = f.data||[]; S.disciplinas = d.data||[];
+    S.sistemas = s.data||[]; S.actividades = a.data||[]; S.protocolos = pr.data||[];
+    S.itrs = i.data||[]; S.punch = pu.data||[]; S.perfiles = pe.data||[];
+    if(!S.proyId && S.proyectos.length) S.proyId = S.proyectos[0].id;
+  } catch(e) { console.warn(e); }
+}
 
-    async function dbDelete(id) {
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_QUEUE, 'readwrite');
-        tx.objectStore(STORE_QUEUE).delete(id);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
+/* ============================================================
+   RENDERIZADO DEL SIDEBAR
+   ============================================================ */
+function renderSidebar(){
+  const sel = document.getElementById('sel-proy');
+  sel.innerHTML = S.proyectos.map(p => `<option value="${p.id}" ${p.id===S.proyId?'selected':''}>${esc(p.nombre)}</option>`).join('');
+  sel.onchange = () => { S.proyId = sel.value; S.vista = {tipo:'dashboard'}; render(); };
 
-    async function dbUpdate(op) {
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE_QUEUE, 'readwrite');
-        tx.objectStore(STORE_QUEUE).put(op);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-
-    async function queueCount() {
-      const all = await dbGetAll();
-      return all.filter(op => op.status === 'pending').length;
-    }
-
-    /* ============================================================
-       WRITE WRAPPER — offline-safe
-       ============================================================ */
-    async function dbWrite(table, op, data, filters) {
-      const offlineOp = {
-        id: uid('op-'),
-        table, op, data, filters,
-        timestamp: Date.now(),
-        retries: 0,
-        status: 'pending'
-      };
-
-      if (navigator.onLine) {
-        try {
-          const result = await executeOp(offlineOp);
-          return result;
-        } catch (e) {
-          // Falló online (red o error de servidor): encolar de todos modos
-          console.warn('[dbWrite] fallo online, encolando:', e);
-          await dbAdd(offlineOp);
-          await updateQueueBadge();
-          throw e;
-        }
-      } else {
-        await dbAdd(offlineOp);
-        await updateQueueBadge();
-        return { queued: true };
-      }
-    }
-
-    async function executeOp(op) {
-      let query = sb.from(op.table);
-      if (op.op === 'insert') query = query.insert(op.data);
-      else if (op.op === 'update') {
-        query = query.update(op.data);
-        Object.entries(op.filters || {}).forEach(([k, v]) => { query = query.eq(k, v); });
-      }
-      else if (op.op === 'upsert') query = query.upsert(op.data);
-      else if (op.op === 'delete') {
-        query = query.delete();
-        Object.entries(op.filters || {}).forEach(([k, v]) => { query = query.eq(k, v); });
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      return { data, ok: true };
-    }
-
-    async function replayQueue() {
-      if (!navigator.onLine) return;
-      const all = await dbGetAll();
-      const pending = all.filter(op => op.status === 'pending');
-      if (pending.length === 0) return;
-
-      toast(`Sincronizando ${pending.length} cambio(s)…`, 'alerta');
-      let ok = 0, err = 0;
-
-      for (const op of pending) {
-        try {
-          await executeOp(op);
-          await dbDelete(op.id);
-          ok++;
-        } catch (e) {
-          op.retries = (op.retries || 0) + 1;
-          if (op.retries >= 3) { op.status = 'failed'; await dbUpdate(op); }
-          else await dbUpdate(op);
-          err++;
-        }
-      }
-
-      await updateQueueBadge();
-      if (ok > 0) toast(`✓ ${ok} cambio(s) sincronizado(s)${err > 0 ? `, ${err} falló(aron)` : ''}`, 'exito');
-    }
-
-    async function updateQueueBadge() {
-      S.queueCount = await queueCount();
-      const badge = document.getElementById('conn-badge');
-      if (!badge) return;
-
-      if (!navigator.onLine) {
-        badge.className = 'conn-badge offline';
-        badge.innerHTML = `<span class="dot"></span> Offline${S.queueCount > 0 ? ` · ${S.queueCount} pendiente(s)` : ''}`;
-      } else if (S.queueCount > 0) {
-        badge.className = 'conn-badge sync';
-        badge.innerHTML = `<span class="dot"></span> Sincronizando ${S.queueCount}…`;
-      } else {
-        badge.className = 'conn-badge online';
-        badge.innerHTML = `<span class="dot"></span> En línea`;
-      }
-    }
-
-    /* ============================================================
-       AUTH
-       ============================================================ */
-    async function login(email, pass) {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-      if (error) return { ok: false, error: error.message };
-      S.user = data.user;
-      await cargarPerfil();
-      return { ok: true };
-    }
-
-    async function cargarPerfil() {
-      const { data } = await sb.from('profiles').select('*').eq('id', S.user.id).single();
-      S.profile = data;
-    }
-
-    async function logout() {
-      await sb.auth.signOut();
-      S.user = null; S.profile = null;
-      document.getElementById('login').hidden = false;
-      document.getElementById('app').hidden = true;
-    }
-
-    /* ============================================================
-       CACHE LOCAL DE DATOS (para cold-start offline)
-       ============================================================ */
-    const DATA_KEY = 'csuite-data-snapshot';
-    const PROFILE_KEY = 'csuite-profile-snapshot';
-
-    function saveSnapshot() {
-      try {
-        localStorage.setItem(DATA_KEY, JSON.stringify({
-          proyectos: S.proyectos, fases: S.fases, disciplinas: S.disciplinas,
-          sistemas: S.sistemas, actividades: S.actividades, protocolos: S.protocolos,
-          itrs: S.itrs, punch: S.punch, perfiles: S.perfiles,
-          timestamp: Date.now()
-        }));
-        if (S.profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(S.profile));
-      } catch (e) { console.warn('Snapshot save failed', e); }
-    }
-
-    function loadSnapshot() {
-      try {
-        const raw = localStorage.getItem(DATA_KEY);
-        if (!raw) return false;
-        const data = JSON.parse(raw);
-        Object.assign(S, {
-          proyectos: data.proyectos || [], fases: data.fases || [],
-          disciplinas: data.disciplinas || [], sistemas: data.sistemas || [],
-          actividades: data.actividades || [], protocolos: data.protocolos || [],
-          itrs: data.itrs || [], punch: data.punch || [], perfiles: data.perfiles || []
-        });
-        if (!S.proyId && S.proyectos.length) S.proyId = S.proyectos[0].id;
-        const prof = localStorage.getItem(PROFILE_KEY);
-        if (prof) S.profile = JSON.parse(prof);
-        return true;
-      } catch (e) { return false; }
-    }
-
-    /* ============================================================
-       CARGA DE DATOS
-       ============================================================ */
-    async function cargarDatos() {
-      if (!navigator.onLine) {
-        const ok = loadSnapshot();
-        if (!ok) toast('Sin conexión y sin datos en caché', 'error');
-        return;
-      }
-
-      try {
-        const [p, f, d, s, a, pr, i, pu, pe, no] = await Promise.all([
-          sb.from('proyectos').select('*').order('nombre'),
-          sb.from('fases').select('*').order('orden'),
-          sb.from('disciplinas').select('*').order('orden'),
-          sb.from('sistemas').select('*').order('orden'),
-          sb.from('actividades').select('*').order('orden'),
-          sb.from('protocolos').select('*'),
-          sb.from('itrs').select('*'),
-          sb.from('punch_list').select('*'),
-          sb.from('profiles').select('*'),
-          sb.from('notificaciones').select('*').order('created_at', { ascending: false }).limit(50)
-        ]);
-        S.proyectos = p.data || []; S.fases = f.data || []; S.disciplinas = d.data || [];
-        S.sistemas = s.data || []; S.actividades = a.data || []; S.protocolos = pr.data || [];
-        S.itrs = i.data || []; S.punch = pu.data || []; S.perfiles = pe.data || []; S.notifs = no.data || [];
-        if (!S.proyId && S.proyectos.length) S.proyId = S.proyectos[0].id;
-        saveSnapshot();
-      } catch (e) {
-        console.warn('[cargarDatos] error, usando cache', e);
-        loadSnapshot();
-      }
-    }
-
-    /* ============================================================
-       REALTIME
-       ============================================================ */
-    let rtCh = null;
-    function suscribir() {
-      if (rtCh) sb.removeChannel(rtCh);
-      if (!navigator.onLine) return;
-      rtCh = sb.channel('rt')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'itrs' }, p => {
-          const i = S.itrs.findIndex(x => x.id === p.new?.id);
-          if (i >= 0) S.itrs[i] = p.new;
-          else if (p.eventType === 'INSERT') S.itrs.push(p.new);
-          if (S.vista.tipo === 'itr') render();
-        })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificaciones' }, p => {
-          if (p.new.user_id === S.user?.id) { S.notifs.unshift(p.new); updateNotifBadge(); }
-        })
-        .subscribe();
-    }
-
-    /* ============================================================
-       NOTIFICACIONES
-       ============================================================ */
-    function updateNotifBadge() {
-      const n = S.notifs.filter(x => !x.leida).length;
-      const b = document.getElementById('notif-badge');
-      if (n > 0) { b.textContent = n > 9 ? '9+' : n; b.hidden = false; }
-      else b.hidden = true;
-    }
-
-    function renderNotifPanel() {
-      const panel = document.getElementById('notif-panel');
-      if (!S.notifs.length) {
-        panel.innerHTML = '<div style="padding:30px;text-align:center;color:var(--texto-2);font-size:13px">Sin notificaciones</div>';
-        return;
-      }
-      const icos = { firma: '🔒', punch: '🚧', sistema: '⚙️', hash_invalido: '⚠️' };
-      panel.innerHTML = S.notifs.slice(0, 20).map(n => `
-    <div class="notif-item ${n.leida ? 'leida' : ''}" data-id="${n.id}">
-      <div class="ico">${icos[n.tipo] || '📬'}</div>
-      <div class="txt"><b>${esc(n.tipo.toUpperCase())}</b>${esc(n.mensaje)}<small>${fmtFecha(n.created_at)}</small></div>
-    </div>`).join('');
-      panel.querySelectorAll('.notif-item').forEach(el => {
-        el.onclick = async () => {
-          const n = S.notifs.find(x => x.id === el.dataset.id);
-          if (n && !n.leida) {
-            if (navigator.onLine) await sb.from('notificaciones').update({ leida: true }).eq('id', n.id);
-            n.leida = true;
-          }
-          if (n?.itr_id) {
-            const itr = S.itrs.find(x => x.id === n.itr_id);
-            if (itr) S.vista = { tipo: 'itr', itrId: itr.id, protoId: itr.protocolo_id };
-          }
-          panel.hidden = true;
-          render();
-        };
-      });
-    }
-
-    /* ============================================================
-       PROGRESO
-       ============================================================ */
-    const proto = id => S.protocolos.find(p => p.id === id);
-
-    function progresoITR(p, itr) {
-      if (!p || !itr) return { pct: 0, total: 0, llenos: 0 };
-      let t = 0, l = 0;
-      (p.secciones || []).forEach(sec => {
-        if (sec.campos) sec.campos.forEach(c => { t++; if ((itr.datos?.[c.id] ?? '') !== '') l++; });
-        if (sec.tabla) sec.tabla.filas.forEach(f => { sec.tabla.columnas.forEach((_, ci) => { t++; if ((itr.tablas?.[f.id]?.[ci] ?? '') !== '') l++; }); });
-      });
-      (p.firmas || []).forEach(f => { t++; if (itr.firmas?.[f.rol]) l++; });
-      return { total: t, llenos: l, pct: t ? Math.round(l / t * 100) : 0 };
-    }
-
-    function progresoSistema(sid) {
-      const acts = S.actividades.filter(a => a.sistema_id === sid);
-      let t = 0, l = 0, itrs = 0, comps = 0;
-      acts.forEach(a => {
-        S.itrs.filter(i => i.actividad_id === a.id).forEach(itr => {
-          const p = proto(itr.protocolo_id); if (!p) return;
-          itrs++; const pr = progresoITR(p, itr); t += pr.total; l += pr.llenos;
-          if (pr.pct === 100) comps++;
-        });
-      });
-      return { itrs, comps, pct: t ? Math.round(l / t * 100) : 0 };
-    }
-
-    function progresoProyecto(pid) {
-      const sises = S.sistemas.filter(s => {
-        const d = S.disciplinas.find(x => x.id === s.disciplina_id);
-        const f = S.fases.find(x => x.id === d?.fase_id);
-        return f?.proyecto_id === pid;
-      });
-      let t = 0, l = 0, itrs = 0, comps = 0;
-      sises.forEach(s => {
-        const pr = progresoSistema(s.id);
-        t += 100; l += pr.pct; itrs += pr.itrs; comps += pr.comps;
-      });
-      return { itrs, comps, pct: sises.length ? Math.round(l / sises.length) : 0 };
-    }
-
-    /* ============================================================
-       SIDEBAR
-       ============================================================ */
-    function renderSidebar() {
-      const sel = document.getElementById('sel-proy');
-      sel.innerHTML = S.proyectos.map(p => `<option value="${p.id}" ${p.id === S.proyId ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('');
-      sel.onchange = () => { S.proyId = sel.value; S.vista = { tipo: 'dashboard' }; render(); };
-
-      const nav = document.getElementById('nav');
-      const v = S.vista;
-      let html = `<div class="nav-sec"><div class="nav-sec-t">General</div>
-    <a class="nav-link ${v.tipo === 'dashboard' ? 'activo' : ''}" data-a="dashboard"><span class="ico">📊</span> Dashboard</a>
-    ${puede('ver_analytics') ? `<a class="nav-link ${v.tipo === 'analytics' ? 'activo' : ''}" data-a="analytics"><span class="ico">📈</span> Analítica</a>` : ''}
-    ${puede('ver_auditoria') ? `<a class="nav-link ${v.tipo === 'auditoria' ? 'activo' : ''}" data-a="auditoria"><span class="ico">📜</span> Auditoría</a>` : ''}
-    ${puede('*') ? `<a class="nav-link ${v.tipo === 'usuarios' ? 'activo' : ''}" data-a="usuarios"><span class="ico">👥</span> Usuarios</a>` : ''}
+  const nav = document.getElementById('nav');
+  const v = S.vista;
+  let html = `<div class="nav-sec"><div class="nav-sec-t">General</div>
+    <a class="nav-link ${v.tipo==='dashboard'?'activo':''}" data-a="dashboard"><span class="ico">📊</span> Dashboard</a>
+    <a class="nav-link ${v.tipo==='biblioteca'?'activo':''}" data-a="biblioteca"><span class="ico">📚</span> Biblioteca Protocolos</a>
   </div><div class="nav-sec"><div class="nav-sec-t">Jerarquía</div>`;
 
-      S.fases.filter(f => f.proyecto_id === S.proyId).forEach(fase => {
-        const col = S.faseCol[fase.id];
-        html += `<div class="nav-fase" data-f="${fase.id}">${col ? '▶' : '▼'} ${esc(fase.nombre)}</div>`;
-        if (!col) {
-          S.disciplinas.filter(d => d.fase_id === fase.id).forEach(disc => {
-            const k = fase.id + '::' + disc.id;
-            const cd = S.discCol[k];
-            html += `<div class="nav-disc" data-f="${fase.id}" data-d="${disc.id}">${cd ? '▶' : '▼'} ${esc(disc.nombre)}</div>`;
-            if (!cd) {
-              S.sistemas.filter(s => s.disciplina_id === disc.id).forEach(sis => {
-                const activo = v.tipo === 'sistema' && v.sistemaId === sis.id;
-                html += `<div class="nav-sis ${activo ? 'activo' : ''}" data-f="${fase.id}" data-d="${disc.id}" data-s="${sis.id}"><span class="dot"></span>${esc(sis.nombre)}</div>`;
-              });
-            }
+  S.fases.filter(f => f.proyecto_id === S.proyId).forEach(fase => {
+    const col = S.faseCol[fase.id];
+    html += `<div class="nav-fase" data-f="${fase.id}">${col?'▶':'▼'} ${esc(fase.nombre)}</div>`;
+    if(!col){
+      S.disciplinas.filter(d => d.fase_id === fase.id).forEach(disc => {
+        const k = fase.id + '::' + disc.id;
+        const cd = S.discCol[k];
+        html += `<div class="nav-disc" data-f="${fase.id}" data-d="${disc.id}">${cd?'▶':'▼'} ${esc(disc.nombre)}</div>`;
+        if(!cd){
+          S.sistemas.filter(s => s.disciplina_id === disc.id).forEach(sis => {
+            const activo = v.tipo==='sistema' && v.sistemaId===sis.id;
+            html += `<div class="nav-sis ${activo?'activo':''}" data-f="${fase.id}" data-d="${disc.id}" data-s="${sis.id}"><span class="dot"></span>${esc(sis.nombre)}</div>`;
           });
         }
       });
-      html += '</div>';
-      nav.innerHTML = html;
-
-      nav.querySelectorAll('[data-a]').forEach(el => el.onclick = () => { S.vista = { tipo: el.dataset.a }; render(); });
-      nav.querySelectorAll('.nav-fase').forEach(el => el.onclick = () => { S.faseCol[el.dataset.f] = !S.faseCol[el.dataset.f]; renderSidebar(); });
-      nav.querySelectorAll('.nav-disc').forEach(el => el.onclick = () => { const k = el.dataset.f + '::' + el.dataset.d; S.discCol[k] = !S.discCol[k]; renderSidebar(); });
-      nav.querySelectorAll('.nav-sis').forEach(el => el.onclick = () => { S.vista = { tipo: 'sistema', faseId: el.dataset.f, discId: el.dataset.d, sistemaId: el.dataset.s }; render(); });
-
-      renderFoot();
     }
+  });
+  html += '</div>';
+  nav.innerHTML = html;
 
-    function renderFoot() {
-      const f = document.getElementById('foot');
-      if (!S.profile) return;
-      const ini = S.profile.nombre.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-      f.innerHTML = `<div class="av">${ini}</div><div class="inf"><b>${esc(S.profile.nombre)}</b><span>${ROLES[S.profile.rol]?.nombre}</span></div><button class="out" id="logout">🚪</button>`;
-      document.getElementById('logout').onclick = () => { if (confirm('¿Cerrar sesión?')) logout(); };
-    }
+  nav.querySelectorAll('[data-a]').forEach(el => el.onclick = () => { S.vista = {tipo:el.dataset.a}; render(); });
+  nav.querySelectorAll('.nav-fase').forEach(el => el.onclick = () => { S.faseCol[el.dataset.f] = !S.faseCol[el.dataset.f]; renderSidebar(); });
+  nav.querySelectorAll('.nav-disc').forEach(el => el.onclick = () => { const k = el.dataset.f+'::'+el.dataset.d; S.discCol[k] = !S.discCol[k]; renderSidebar(); });
+  nav.querySelectorAll('.nav-sis').forEach(el => el.onclick = () => { S.vista = {tipo:'sistema', faseId:el.dataset.f, discId:el.dataset.d, sistemaId:el.dataset.s}; render(); });
 
-    /* ============================================================
-       ROUTER
-       ============================================================ */
-    async function render() {
-      renderSidebar();
-      updateNotifBadge();
-      updateQueueBadge();
-      const c = document.getElementById('content');
-      const t = document.getElementById('title');
-      const v = S.vista;
+  renderFoot();
+}
 
-      if (v.tipo === 'dashboard') { t.textContent = 'Dashboard'; c.innerHTML = renderDashboard(); bindDashboard(); }
-      else if (v.tipo === 'analytics') { t.textContent = 'Analítica'; c.innerHTML = renderAnalytics(); }
-      else if (v.tipo === 'auditoria') { t.textContent = 'Auditoría'; await renderAuditoria(c); }
-      else if (v.tipo === 'usuarios') { t.textContent = 'Usuarios'; c.innerHTML = renderUsuarios(); }
-      else if (v.tipo === 'sistema') { const s = S.sistemas.find(x => x.id === v.sistemaId); t.textContent = s?.nombre || ''; c.innerHTML = renderSistema(s); bindSistema(); }
-      else if (v.tipo === 'actividad') { const a = S.actividades.find(x => x.id === v.actividadId); t.textContent = a?.nombre || ''; c.innerHTML = renderActividad(a); bindActividad(); }
-      else if (v.tipo === 'itr') { await renderITR(v); }
-    }
+function renderFoot(){
+  const f = document.getElementById('foot');
+  if(!S.profile) return;
+  const ini = S.profile.nombre.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+  f.innerHTML = `<div class="av">${ini}</div><div class="inf"><b>${esc(S.profile.nombre)}</b><span>${ROLES[S.profile.rol]?.nombre}</span></div><button class="out" id="logout">🚪</button>`;
+  document.getElementById('logout').onclick = () => { sb.auth.signOut().then(()=>location.reload()); };
+}
 
-    /* ============================================================
-       VISTAS
-       ============================================================ */
-    function renderDashboard() {
-      const g = progresoProyecto(S.proyId);
-      let h = `<div class="kpis">
-    <div class="kpi"><div class="kpi-val">${g.pct}%</div><div class="kpi-lbl">Avance global</div></div>
-    <div class="kpi verde"><div class="kpi-val">${g.comps}</div><div class="kpi-lbl">ITRs cerrados</div></div>
-    <div class="kpi amarillo"><div class="kpi-val">${g.itrs - g.comps}</div><div class="kpi-lbl">ITRs pendientes</div></div>
-    <div class="kpi"><div class="kpi-val">${g.itrs}</div><div class="kpi-lbl">Total ITRs</div></div>
-  </div>
-  <div class="card"><div class="card-h"><h3>Matriz de avance</h3></div>
-    <table class="tabla"><thead><tr><th>Fase</th><th>Disciplina</th><th>Sistema</th><th>ITRs</th><th>Avance</th><th>Estado</th><th></th></tr></thead><tbody>`;
-      S.fases.filter(f => f.proyecto_id === S.proyId).forEach(fase => {
-        S.disciplinas.filter(d => d.fase_id === fase.id).forEach(disc => {
-          S.sistemas.filter(s => s.disciplina_id === disc.id).forEach(sis => {
-            const pr = progresoSistema(sis.id);
-            const est = pr.itrs > 0 && pr.comps === pr.itrs ? 'ok' : pr.pct > 0 ? 'curso' : 'vacio';
-            const lbl = { ok: 'Completo', curso: 'En curso', vacio: 'Sin iniciar' }[est];
-            h += `<tr><td>${esc(fase.nombre)}</td><td>${esc(disc.nombre)}</td><td><b>${esc(sis.nombre)}</b></td><td>${pr.comps}/${pr.itrs}</td><td><div class="barra"><span style="width:${pr.pct}%"></span></div>${pr.pct}%</td><td><span class="pill ${est}">${lbl}</span></td><td><button class="btn chico" data-ir="${fase.id}|${disc.id}|${sis.id}">Abrir</button></td></tr>`;
-          });
-        });
-      });
-      h += '</tbody></table></div>';
-      return h;
-    }
+/* ============================================================
+   VISTAS Y RUTAS
+   ============================================================ */
+async function render(){
+  renderSidebar();
+  const c = document.getElementById('content');
+  const t = document.getElementById('title');
+  const v = S.vista;
 
-    function bindDashboard() {
-      document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => {
-        const [faseId, discId, sistemaId] = b.dataset.ir.split('|');
-        S.vista = { tipo: 'sistema', faseId, discId, sistemaId }; render();
-      });
-    }
+  if(v.tipo === 'dashboard'){ t.textContent = 'Dashboard'; c.innerHTML = renderDashboard(); }
+  else if(v.tipo === 'biblioteca'){ t.textContent = 'Biblioteca de Protocolos'; c.innerHTML = renderBiblioteca(); }
+  else if(v.tipo === 'sistema'){ const s = S.sistemas.find(x => x.id === v.sistemaId); t.textContent = s?.nombre || ''; c.innerHTML = renderSistema(s); }
+  else if(v.tipo === 'actividad'){ const a = S.actividades.find(x => x.id === v.actividadId); t.textContent = a?.nombre || ''; c.innerHTML = renderActividad(a); }
+  else if(v.tipo === 'itr'){ await renderITR(v); }
+}
 
-    function renderAnalytics() {
-      const g = progresoProyecto(S.proyId);
-      const dist = {};
-      S.fases.filter(f => f.proyecto_id === S.proyId).forEach(f => {
-        S.disciplinas.filter(d => d.fase_id === f.id).forEach(d => {
-          S.sistemas.filter(s => s.disciplina_id === d.id).forEach(s => {
-            const pr = progresoSistema(s.id);
-            dist[d.nombre] = dist[d.nombre] || { pct: 0, n: 0 };
-            dist[d.nombre].pct += pr.pct; dist[d.nombre].n++;
-          });
-        });
-      });
-      const list = Object.entries(dist).map(([k, v]) => ({ nombre: k, pct: Math.round(v.pct / v.n) })).sort((a, b) => b.pct - a.pct);
-      return `<div class="kpis">
-    <div class="kpi"><div class="kpi-val">${g.pct}%</div><div class="kpi-lbl">Avance global</div></div>
-    <div class="kpi verde"><div class="kpi-val">${g.comps}</div><div class="kpi-lbl">ITRs cerrados</div></div>
-    <div class="kpi amarillo"><div class="kpi-val">${g.itrs - g.comps}</div><div class="kpi-lbl">Pendientes</div></div>
-  </div>
-  <div class="card"><div class="card-h"><h3>Por disciplina</h3></div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      ${list.map(d => `<div style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 140px;font-weight:600;color:var(--texto-2)">${esc(d.nombre)}</span><div style="flex:1;height:20px;background:var(--superficie-2);border-radius:6px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--marca-3),var(--marca));width:${d.pct}%"></div></div><span style="flex:0 0 50px;text-align:right;font-weight:700;color:var(--marca)">${d.pct}%</span></div>`).join('')}
+/* ============================================================
+   VISTA: BIBLIOTECA DE PROTOCOLOS (NUEVA)
+   ============================================================ */
+function renderBiblioteca(){
+  let html = `<div class="card">
+    <div class="card-h">
+      <h3>Protocolos en el Sistema</h3>
+      <button class="btn primario" id="btn-import-excel">📥 Importar desde Excel</button>
     </div>
+    <div class="bib-grid">`;
+  
+  if(S.protocolos.length === 0) {
+    html += `<div style="padding:40px;text-align:center;color:var(--texto-2);grid-column:1/-1">No hay protocolos creados. Importa un Excel para comenzar.</div>`;
+  } else {
+    S.protocolos.forEach(p => {
+      html += `<div class="bib-card">
+        <div class="bib-cod">${esc(p.codigo)}</div>
+        <div class="bib-name">${esc(p.nombre)}</div>
+        <div class="bib-meta"><span>${esc(p.fase)}</span> · <span>${esc(p.disciplina)}</span></div>
+      </div>`;
+    });
+  }
+  html += `</div></div>`;
+
+  setTimeout(() => {
+    document.getElementById('btn-import-excel').onclick = () => {
+      document.getElementById('m-import').hidden = false;
+      document.getElementById('excel-file').value = '';
+    };
+  }, 50);
+
+  return html;
+}
+
+/* ============================================================
+   LÓGICA DE IMPORTACIÓN DE EXCEL
+   ============================================================ */
+document.getElementById('i-cerrar').onclick = () => document.getElementById('m-import').hidden = true;
+
+document.getElementById('i-procesar').onclick = async () => {
+  const fileInput = document.getElementById('excel-file');
+  if (!fileInput.files.length) { toast('Selecciona un archivo Excel', 'error'); return; }
+  
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+  
+  reader.onload = async (e) => {
+    try {
+      load(true);
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet);
+      
+      if (rows.length === 0) throw new Error('El Excel está vacío');
+
+      // Agrupar por Código de Protocolo
+      const protocolosMap = {};
+
+      rows.forEach(row => {
+        const cod = row['Código'] || row['Codigo'];
+        if (!cod) return;
+
+        if (!protocolosMap[cod]) {
+          protocolosMap[cod] = {
+            id: uid('B-EXCEL-'),
+            codigo: cod,
+            nombre: row['Nombre'] || 'Sin Nombre',
+            fase: row['Fase'] || 'Construcción',
+            disciplina: row['Disciplina'] || 'General',
+            proyecto_id: S.proyId,
+            secciones: [],
+            firmas: [{rol: 'Ejecutor', nombre: 'Por definir'}, {rol: 'Supervisor', nombre: 'Por definir'}],
+            es_custom: true
+          };
+        }
+
+        const secName = row['Sección'] || 'General';
+        let seccion = protocolosMap[cod].secciones.find(s => s.titulo === secName);
+        if (!seccion) {
+          seccion = { titulo: secName, campos: [] };
+          protocolosMap[cod].secciones.push(seccion);
+        }
+
+        const campoLabel = row['Campo'];
+        if (campoLabel) {
+          const tipo = (row['Tipo'] || 'text').toLowerCase();
+          const opcionesRaw = row['Opciones'];
+          const campo = { id: uid('c-'), label: campoLabel, tipo: tipo };
+          if (tipo === 'radio' && opcionesRaw) {
+            campo.opciones = opcionesRaw.split('|').map(s => s.trim());
+          }
+          seccion.campos.push(campo);
+        }
+      });
+
+      const protocolosAInsertar = Object.values(protocolosMap);
+      
+      // Insertar en Supabase
+      const { error } = await sb.from('protocolos').insert(protocolosAInsertar);
+      if (error) throw error;
+
+      toast(`✓ ${protocolosAInsertar.length} protocolos importados`, 'exito');
+      document.getElementById('m-import').hidden = true;
+      await cargarDatos();
+      render();
+
+    } catch (err) {
+      console.error(err);
+      toast('Error al procesar el Excel', 'error');
+    } finally {
+      load(false);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+
+/* ============================================================
+   EL RESTO DE VISTAS (Dashboard, Sistema, Actividad, ITR)
+   ============================================================ */
+function renderDashboard(){
+  const kpis = `<div class="kpis">
+    <div class="kpi"><div class="kpi-val">${S.itrs.length}</div><div class="kpi-lbl">Total ITRs</div></div>
+    <div class="kpi verde"><div class="kpi-val">${S.protocolos.length}</div><div class="kpi-lbl">Protocolos</div></div>
   </div>`;
-    }
+  return kpis + `<div class="card"><p style="text-align:center;padding:20px;color:var(--texto-2)">Navega por la jerarquía izquierda o importa protocolos en la Biblioteca.</p></div>`;
+}
 
-    async function renderAuditoria(c) {
-      let rows = [];
-      if (navigator.onLine) {
-        const { data } = await sb.from('auditoria').select('*').order('created_at', { ascending: false }).limit(500);
-        rows = data || [];
-      } else {
-        rows = [{ created_at: new Date().toISOString(), usuario: '—', rol: '—', accion: 'offline', detalle: 'Auditoría no disponible offline' }];
-      }
-      c.innerHTML = `<div class="card"><div class="card-h"><h3>Auditoría</h3></div>
-    <table class="tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>
-      ${rows.map(r => `<tr><td style="font-family:monospace;font-size:11px;color:var(--texto-2)">${fmtFecha(r.created_at)}</td><td>${esc(r.usuario)}</td><td><code style="background:var(--superficie-2);padding:2px 6px;border-radius:4px;font-size:11px">${esc(r.accion)}</code></td><td>${esc(r.detalle)}</td></tr>`).join('')}
-    </tbody></table></div>`;
-    }
-
-    function renderUsuarios() {
-      return `<div class="card"><div class="card-h"><h3>Usuarios</h3></div>
-    <table class="tabla"><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th></tr></thead><tbody>
-      ${S.perfiles.map(u => `<tr><td><b>${esc(u.usuario)}</b></td><td>${esc(u.nombre)}</td><td><span class="pill curso">${ROLES[u.rol]?.nombre}</span></td></tr>`).join('')}
-    </tbody></table></div>`;
-    }
-
-    function renderSistema(sis) {
-      const acts = S.actividades.filter(a => a.sistema_id === sis.id);
-      return `<div class="card"><div class="card-h"><h3>${esc(sis.nombre)}</h3></div>
+function renderSistema(sis){
+  const acts = S.actividades.filter(a => a.sistema_id === sis.id);
+  return `<div class="card"><div class="card-h"><h3>${esc(sis.nombre)}</h3></div>
     <div style="display:flex;flex-direction:column;gap:10px">
       ${acts.map(a => {
         const itrs = S.itrs.filter(i => i.actividad_id === a.id);
-        let t = 0, l = 0;
-        itrs.forEach(itr => { const p = proto(itr.protocolo_id); if (p) { const pr = progresoITR(p, itr); t += pr.total; l += pr.llenos; } });
-        const pct = t ? Math.round(l / t * 100) : 0;
-        return `<div class="itr-row" data-act="${a.id}" style="background:var(--superficie);border-radius:12px;padding:16px 20px;box-shadow:var(--s1);display:flex;align-items:center;gap:16px;cursor:pointer"><div style="width:40px;height:40px;border-radius:10px;background:rgba(74,109,181,.1);color:var(--marca-3);display:grid;place-items:center;font-size:18px">📋</div><div style="flex:1"><h4 style="margin:0 0 3px;font-size:14px">${esc(a.nombre)}</h4><p style="margin:0;font-size:12px;color:var(--texto-2)">${itrs.length} ITRs</p></div><div style="width:100px"><div style="height:6px;background:var(--superficie-2);border-radius:999px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--marca-3),var(--marca));width:${pct}%"></div></div></div><span style="font-weight:700;color:var(--marca);font-size:12px">${pct}%</span></div>`;
+        return `<div class="itr-row" onclick="irActividad('${a.id}')" style="background:var(--superficie);border-radius:12px;padding:16px 20px;box-shadow:var(--s1);display:flex;align-items:center;gap:16px;cursor:pointer"><div style="width:40px;height:40px;border-radius:10px;background:rgba(74,109,181,.1);color:var(--marca-3);display:grid;place-items:center;font-size:18px">📋</div><div style="flex:1"><h4 style="margin:0 0 3px;font-size:14px">${esc(a.nombre)}</h4><p style="margin:0;font-size:12px;color:var(--texto-2)">${itrs.length} ITRs</p></div></div>`;
       }).join('')}
       ${!acts.length ? '<p style="text-align:center;color:var(--texto-2);padding:40px">Sin actividades</p>' : ''}
     </div></div>`;
-    }
+}
 
-    function bindSistema() {
-      document.querySelectorAll('.itr-row[data-act]').forEach(r => r.onclick = () => { S.vista = { tipo: 'actividad', actividadId: r.dataset.act }; render(); });
-    }
-
-    function renderActividad(act) {
-      const itrs = S.itrs.filter(i => i.actividad_id === act.id);
-      return `<div class="card"><div class="card-h"><h3>${esc(act.nombre)}</h3></div>
+function renderActividad(act){
+  const itrs = S.itrs.filter(i => i.actividad_id === act.id);
+  return `<div class="card"><div class="card-h"><h3>${esc(act.nombre)}</h3></div>
     <div style="display:flex;flex-direction:column;gap:10px">
       ${itrs.map(itr => {
-        const p = proto(itr.protocolo_id); if (!p) return '';
-        const pr = progresoITR(p, itr);
-        const firm = itr.hash_firma ? '<span class="pill ok" style="margin-left:6px">🔒 Firmado</span>' : '';
-        return `<div class="itr-row" data-itr="${itr.id}" style="background:var(--superficie);border-radius:12px;padding:16px 20px;box-shadow:var(--s1);display:flex;align-items:center;gap:16px;cursor:pointer"><div style="width:40px;height:40px;border-radius:10px;background:rgba(74,109,181,.1);color:var(--marca-3);display:grid;place-items:center;font-size:18px">📄</div><div style="flex:1"><h4 style="margin:0 0 3px;font-size:14px">${esc(p.nombre)} ${firm}</h4><p style="margin:0;font-size:12px;color:var(--texto-2)">${esc(p.codigo)} · ${pr.pct}%</p></div><div style="width:100px"><div style="height:6px;background:var(--superficie-2);border-radius:999px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--marca-3),var(--marca));width:${pr.pct}%"></div></div></div></div>`;
+        const p = S.protocolos.find(x => x.id === itr.protocolo_id); if(!p) return '';
+        return `<div class="itr-row" onclick="irITR('${itr.id}')" style="background:var(--superficie);border-radius:12px;padding:16px 20px;box-shadow:var(--s1);display:flex;align-items:center;gap:16px;cursor:pointer"><div style="width:40px;height:40px;border-radius:10px;background:rgba(74,109,181,.1);color:var(--marca-3);display:grid;place-items:center;font-size:18px">📄</div><div style="flex:1"><h4 style="margin:0 0 3px;font-size:14px">${esc(p.nombre)}</h4><p style="margin:0;font-size:12px;color:var(--texto-2)">${esc(p.codigo)}</p></div></div>`;
       }).join('')}
-      ${!itrs.length ? '<p style="text-align:center;color:var(--texto-2);padding:40px">Sin ITRs</p>' : ''}
+      ${!itrs.length ? '<p style="text-align:center;color:var(--texto-2);padding:40px">Sin ITRs asociados</p>' : ''}
     </div></div>`;
-    }
+}
 
-    function bindActividad() {
-      document.querySelectorAll('.itr-row[data-itr]').forEach(r => r.onclick = () => {
-        const itr = S.itrs.find(x => x.id === r.dataset.itr); if (!itr) return;
-        S.vista = { tipo: 'itr', itrId: itr.id, protoId: itr.protocolo_id }; render();
-      });
-    }
+window.irActividad = (id) => { S.vista = {tipo:'actividad', actividadId:id}; render(); };
+window.irITR = (id) => { S.vista = {tipo:'itr', itrId:id}; render(); };
 
-    /* ============================================================
-       ITR
-       ============================================================ */
-    async function renderITR(v) {
-      const itr = S.itrs.find(i => i.id === v.itrId);
-      const p = proto(v.protoId);
-      if (!itr || !p) { document.getElementById('content').innerHTML = '<p>ITR no encontrado</p>'; return; }
+async function renderITR(v){
+  const itr = S.itrs.find(i => i.id === v.itrId);
+  const p = S.protocolos.find(x => x.id === itr.protocolo_id);
+  if(!itr || !p){ document.getElementById('content').innerHTML = '<p>ITR no encontrado</p>'; return; }
 
-      const sis = S.sistemas.find(s => s.id === itr.sistema_id);
-      const act = S.actividades.find(a => a.id === itr.actividad_id);
-      const disc = S.disciplinas.find(d => d.id === sis?.disciplina_id);
-      const fase = S.fases.find(f => f.id === disc?.fase_id);
-      const proy = S.proyectos.find(x => x.id === itr.proyecto_id);
-
-      const puedeEd = puede('editar') && !itr.hash_firma;
-      const puedeFir = puede('firmar');
-
-      const hashB = itr.hash_firma
-        ? '<span class="hash-badge ok">🔒 Firmado · SHA-256</span>'
-        : '<span class="hash-badge pend">📝 Sin firmar</span>';
-
-      const enc = `<div class="hoja-enc"><div class="hoja-logo">LOGO<br>${esc(proy?.cliente?.toUpperCase() || '')}</div><div class="hoja-tit"><h1>${esc(p.nombre)}</h1><p>${esc(proy?.nombre || '')} · ${esc(act?.nombre || '')}</p></div><div class="hoja-logo">LOGO<br>CONTRATISTA</div></div>
-    <div class="hoja-info"><div><label>Código</label><div class="val">${esc(p.codigo)}</div></div><div><label>Sistema</label><div class="val">${esc(sis?.tag || '')}</div></div><div><label>Disciplina</label><div class="val">${esc(disc?.nombre || '')}</div></div><div><label>Fase</label><div class="val">${esc(fase?.nombre || '')}</div></div></div>`;
-
-      const seccHTML = (p.secciones || []).map(sec => renderSeccion(sec, p, itr, puedeEd)).join('');
-      const firmasHTML = renderFirmas(p, itr, puedeFir);
-
-      document.getElementById('content').innerHTML = `<div class="protocolo">
+  document.getElementById('content').innerHTML = `<div class="protocolo">
     <div class="prot-top">
-      <button class="btn" id="itr-back">← Actividad</button>
-      <div class="prot-title"><h2>${esc(p.nombre)}</h2><p>${esc(p.codigo)} · ${esc(act?.nombre || '')}</p></div>
-      ${hashB}
-      <button class="btn" id="itr-punch">🚧 Punch</button>
-      <button class="btn" id="itr-check">✓ Revisar</button>
-      <button class="btn primario" id="itr-print">🖨️ Imprimir</button>
+      <button class="btn" onclick="window.history.back()">← Volver</button>
+      <div class="prot-title"><h2>${esc(p.nombre)}</h2><p>${esc(p.codigo)}</p></div>
+      <button class="btn primario" onclick="window.print()">🖨️ Imprimir</button>
     </div>
-    <div class="hoja-wrap"><div class="hoja"><div class="hoja-cont">${enc}${seccHTML}${firmasHTML}</div></div></div>
-  </div>`;
-
-      bindITR(itr, p, puedeEd, puedeFir);
-    }
-
-    function renderSeccion(sec, p, itr, puedeEd) {
-      const dis = puedeEd ? '' : 'disabled';
-      let c = '';
-      if (sec.campos) {
-        c += '<div class="hoja-campos">';
-        sec.campos.forEach(campo => {
-          const val = itr.datos?.[campo.id] ?? '';
-          const anch = campo.ancho ? ' ancho' : '';
-          if (campo.tipo === 'radio') {
-            const ops = campo.opciones.map(op => `<label class="campo-op"><input type="radio" value="${esc(op)}" name="r-${esc(p.id)}-${esc(campo.id)}" ${val === op ? 'checked' : ''} data-campo="${esc(campo.id)}" data-tipo="radio" ${dis}>${esc(op)}</label>`).join('');
-            c += `<div class="campo${anch}"><label>${esc(campo.label)}</label><div class="campo-ops">${ops}</div></div>`;
-          } else if (campo.tipo === 'textarea') {
-            c += `<div class="campo${anch}"><label>${esc(campo.label)}</label><textarea data-campo="${esc(campo.id)}" ${dis}>${esc(val)}</textarea></div>`;
-          } else {
-            c += `<div class="campo${anch}"><label>${esc(campo.label)}</label><input type="${campo.tipo}" data-campo="${esc(campo.id)}" value="${esc(val)}" ${dis}></div>`;
-          }
-        });
-        c += '</div>';
-      }
-      if (sec.tabla) {
-        c += `<table class="hoja-tabla"><thead><tr>${sec.tabla.columnas.map(col => `<th>${esc(col)}</th>`).join('')}</tr></thead><tbody>${sec.tabla.filas.map(f => { const rd = itr.tablas?.[f.id] || {}; return `<tr>${sec.tabla.columnas.map((_, ci) => { if (ci === 0 && f.label) return `<td>${esc(f.label)}</td>`; return `<td><input type="text" data-tabla="${esc(f.id)}" data-col="${ci}" value="${esc(rd[ci] ?? '')}" ${dis}></td>`; }).join('')}</tr>`; }).join('')}</tbody></table>`;
-      }
-      return `<section class="hoja-sec"><div class="hoja-sec-t">${esc(sec.titulo)}</div>${c}</section>`;
-    }
-
-    function renderFirmas(p, itr, puedeFir) {
-      return `<div class="hoja-firmas">${(p.firmas || []).map(f => {
-        const d = itr.firmas?.[f.rol];
-        const blog = !puedeFir || !!d;
-        return `<div class="firma-bq"><div class="firma-cv ${d ? '' : 'vacia'} ${blog ? 'blog' : ''}" data-rol="${esc(f.rol)}" ${d ? `style="background-image:url('${d}')"` : ''}>${d ? '<span class="ok">✓</span>' : ''}</div><div class="firma-n">${esc(f.nombre)}</div><div class="firma-r">${esc(f.rol)}</div></div>`;
-      }).join('')}</div>`;
-    }
-
-    function bindITR(itr, p, puedeEd, puedeFir) {
-      document.getElementById('itr-back').onclick = () => { S.vista = { tipo: 'actividad', actividadId: itr.actividad_id }; render(); };
-      document.getElementById('itr-punch').onclick = () => abrirPunch(itr);
-      document.getElementById('itr-check').onclick = () => abrirCheck(itr, p);
-      document.getElementById('itr-print').onclick = () => window.print();
-
-      if (puedeEd) {
-        document.querySelectorAll('[data-campo]').forEach(el => {
-          const cid = el.dataset.campo;
-          const handler = async () => {
-            const datos = { ...(itr.datos || {}) };
-            if (el.dataset.tipo === 'radio') {
-              const sel = document.querySelector(`input[name="${el.name}"]:checked`);
-              if (sel) datos[cid] = sel.value;
-            } else datos[cid] = el.value;
-            itr.datos = datos; // optimista
-            try {
-              await dbWrite('itrs', 'update', { datos, updated_at: new Date().toISOString() }, { id: itr.id });
-              saveSnapshot();
-            } catch (e) {
-              toast('Guardado en cola offline', 'alerta');
-            }
-          };
-          el.addEventListener(el.dataset.tipo === 'radio' ? 'change' : 'change', handler);
-        });
-
-        document.querySelectorAll('[data-tabla]').forEach(el => {
-          el.addEventListener('change', async () => {
-            const fid = el.dataset.tabla, ci = Number(el.dataset.col);
-            const tablas = JSON.parse(JSON.stringify(itr.tablas || {}));
-            if (!tablas[fid]) tablas[fid] = {};
-            tablas[fid][ci] = el.value;
-            itr.tablas = tablas;
-            try {
-              await dbWrite('itrs', 'update', { tablas, updated_at: new Date().toISOString() }, { id: itr.id });
-              saveSnapshot();
-            } catch (e) {
-              toast('Guardado en cola offline', 'alerta');
-            }
-          });
-        });
-      }
-
-      if (puedeFir) {
-        document.querySelectorAll('.firma-cv:not(.blog):not(:has(.ok))').forEach(el => {
-          el.onclick = () => abrirFirma(itr, p, el.dataset.rol);
-        });
-      }
-    }
-
-    /* ============================================================
-       FIRMA
-       ============================================================ */
-    let firmaCtx = null, firmaDib = false, firmaData = null;
-
-    function abrirFirma(itr, p, rol) {
-      firmaData = { itr, p, rol };
-      document.getElementById('m-firma').hidden = false;
-      const cv = document.getElementById('firma-cv');
-      const pad = document.getElementById('firma-pad');
-      const dpr = window.devicePixelRatio || 1;
-      const r = pad.getBoundingClientRect();
-      cv.width = r.width * dpr; cv.height = r.height * dpr;
-      cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
-      firmaCtx = cv.getContext('2d'); firmaCtx.scale(dpr, dpr);
-      firmaCtx.strokeStyle = '#1F3864'; firmaCtx.lineWidth = 2.5; firmaCtx.lineCap = 'round';
-      document.querySelector('#firma-pad .ph').style.display = 'grid';
-    }
-
-    function limpiarFirma() {
-      if (!firmaCtx) return;
-      const cv = document.getElementById('firma-cv');
-      firmaCtx.clearRect(0, 0, cv.width, cv.height);
-      document.querySelector('#firma-pad .ph').style.display = 'grid';
-    }
-
-    async function aplicarFirma() {
-      if (!firmaData) return;
-      const { itr, p, rol } = firmaData;
-      const dURL = document.getElementById('firma-cv').toDataURL('image/png');
-      const firmas = { ...(itr.firmas || {}), [rol]: dURL };
-      const firma_meta = { ...(itr.firma_meta || {}), [rol]: { firmadoEn: new Date().toISOString(), firmadoPor: S.profile.nombre, firmadoPorId: S.user.id } };
-
-      const todas = (p.firmas || []).every(f => firmas[f.rol]);
-      let hash_firma = itr.hash_firma;
-
-      if (todas) {
-        const contenido = JSON.stringify({
-          codigo: p.codigo, nombre: p.nombre, datos: itr.datos, tablas: itr.tablas,
-          firmas: Object.keys(firmas).sort().map(r => ({ rol: r, hashFirma: firmas[r].slice(-64), meta: firma_meta[r] })),
-          itrId: itr.id
-        });
-        const h = await sha256(contenido);
-        hash_firma = { valor: h, timestamp: new Date().toISOString(), firmadoPor: S.profile.nombre };
-      }
-
-      itr.firmas = firmas; itr.firma_meta = firma_meta; itr.hash_firma = hash_firma;
-
-      try {
-        await dbWrite('itrs', 'update', { firmas, firma_meta, hash_firma, updated_at: new Date().toISOString() }, { id: itr.id });
-        if (navigator.onLine) {
-          await sb.rpc('registrar_auditoria', { p_accion: todas ? 'firmar_documento' : 'firmar_parcial', p_detalle: `${p.codigo} · ${rol}` });
-        }
-        saveSnapshot();
-        toast(todas ? '🔒 Documento firmado' : '✓ Firma aplicada', 'exito');
-      } catch (e) {
-        toast('Firma en cola (offline)', 'alerta');
-      }
-
-      document.getElementById('m-firma').hidden = true;
-      firmaData = null;
-      render();
-    }
-
-    function inicializarFirma() {
-      const cv = document.getElementById('firma-cv');
-      let ini = null;
-      const pos = e => { const r = cv.getBoundingClientRect(); const x = e.touches ? e.touches[0].clientX : e.clientX; const y = e.touches ? e.touches[0].clientY : e.clientY; return { x: x - r.left, y: y - r.top }; };
-      const start = e => { e.preventDefault(); firmaDib = true; ini = pos(e); document.querySelector('#firma-pad .ph').style.display = 'none'; };
-      const move = e => { if (!firmaDib) return; e.preventDefault(); const p = pos(e); firmaCtx.beginPath(); firmaCtx.moveTo(ini.x, ini.y); firmaCtx.lineTo(p.x, p.y); firmaCtx.stroke(); ini = p; };
-      const end = () => { firmaDib = false; };
-      cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move);
-      cv.addEventListener('mouseup', end); cv.addEventListener('mouseleave', end);
-      cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false });
-      cv.addEventListener('touchend', end);
-    }
-
-    /* ============================================================
-       PUNCH
-       ============================================================ */
-    let punchITR = null;
-    function abrirPunch(itr) {
-      punchITR = itr;
-      document.getElementById('m-punch').hidden = false;
-      const items = S.punch.filter(p => p.itr_id === itr.id);
-      document.getElementById('punch-body').innerHTML = `
-    <table class="tabla" style="margin-bottom:16px"><thead><tr><th>#</th><th>Descripción</th><th>Sev.</th><th>Estado</th></tr></thead><tbody>
-      ${items.length ? items.map((p, i) => `<tr style="${p.cerrado ? 'opacity:.5' : ''}"><td>${i + 1}</td><td>${esc(p.descripcion)}</td><td><span class="pill ${p.severidad}">${p.severidad}</span></td><td>${p.cerrado ? '✓' : '⚠'}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;padding:20px">Sin observaciones</td></tr>'}
-    </tbody></table>
-    <div style="border-top:1px solid var(--borde);padding-top:16px">
-      <input type="text" id="p-desc" placeholder="Descripción" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid var(--borde-2);border-radius:7px">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <select id="p-sev" style="padding:8px;border:1px solid var(--borde-2);border-radius:7px"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
-        <input type="text" id="p-resp" placeholder="Responsable" style="padding:8px;border:1px solid var(--borde-2);border-radius:7px">
+    <div class="hoja-wrap"><div class="hoja"><div class="hoja-cont">
+      <div class="hoja-enc"><div class="hoja-logo">LOGO</div><div class="hoja-tit"><h1>${esc(p.nombre)}</h1><p>${esc(p.codigo)}</p></div><div class="hoja-logo">LOGO</div></div>
+      <div class="hoja-info"><div><label>Código</label><div class="val">${esc(p.codigo)}</div></div><div><label>Fase</label><div class="val">${esc(p.fase)}</div></div><div><label>Disciplina</label><div class="val">${esc(p.disciplina)}</div></div><div><label>Estado</label><div class="val">Pendiente</div></div></div>
+      
+      ${(p.secciones || []).map(sec => `
+        <div class="hoja-sec"><div class="hoja-sec-t">${esc(sec.titulo)}</div>
+          <div class="hoja-campos">
+            ${sec.campos.map(c => `<div class="campo"><label>${esc(c.label)}</label><input type="${c.tipo==='date'?'date':'text'}"></div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+      
+      <div class="hoja-firmas">
+        ${(p.firmas || []).map(f => `<div class="firma-bq"><div class="firma-cv vacia"></div><div class="firma-n">${esc(f.nombre)}</div><div class="firma-r">${esc(f.rol)}</div></div>`).join('')}
       </div>
-    </div>`;
-    }
+    </div></div></div>
+  </div>`;
+}
 
-    async function guardarPunch() {
-      if (!punchITR) return;
-      const desc = document.getElementById('p-desc').value.trim();
-      if (!desc) { toast('Falta descripción', 'error'); return; }
-      const nueva = {
-        itr_id: punchITR.id, descripcion: desc,
-        severidad: document.getElementById('p-sev').value,
-        responsable: document.getElementById('p-resp').value.trim(),
-        created_by: S.user.id, cerrado: false
-      };
-      try {
-        await dbWrite('punch_list', 'insert', nueva, null);
-        S.punch.push({ ...nueva, id: uid('tmp-') });
-        saveSnapshot();
-        toast(navigator.onLine ? '✓ Guardado' : 'En cola offline', navigator.onLine ? 'exito' : 'alerta');
-      } catch (e) {
-        toast('Error al guardar', 'error');
-      }
-      abrirPunch(punchITR);
-    }
+/* ============================================================
+   INICIALIZACIÓN
+   ============================================================ */
+document.getElementById('login-btn').onclick = async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Verificando…';
+  const r = await login(email, pass);
+  btn.disabled = false; btn.textContent = 'Iniciar sesión';
+  if(!r.ok){ document.getElementById('login-err').textContent = r.error; document.getElementById('login-err').classList.add('on'); return; }
+  await cargarDatos();
+  document.getElementById('login').hidden = true;
+  document.getElementById('app').hidden = false;
+  await render();
+};
 
-    /* ============================================================
-       CHECK
-       ============================================================ */
-    function abrirCheck(itr, p) {
-      document.getElementById('m-check').hidden = false;
-      const items = [];
-      const pr = progresoITR(p, itr);
-      items.push(pr.pct === 100 ? { e: 'ok', m: 'Campos completos' } : { e: 'err', m: `${pr.total - pr.llenos} campo(s) vacío(s)` });
-      const falt = (p.firmas || []).filter(f => !itr.firmas?.[f.rol]);
-      items.push(falt.length === 0 ? { e: 'ok', m: 'Firmas completas' } : { e: 'err', m: `Faltan ${falt.length} firma(s)` });
-      const pun = S.punch.filter(x => x.itr_id === itr.id && !x.cerrado).length;
-      if (pun > 0) items.push({ e: 'warn', m: `${pun} punch abierta(s)` });
-
-      const errs = items.filter(i => i.e === 'err').length;
-      const warns = items.filter(i => i.e === 'warn').length;
-      const bg = errs ? 'var(--error-bg)' : warns ? 'var(--alerta-bg)' : 'var(--exito-bg)';
-      const col = errs ? 'var(--error)' : warns ? 'var(--alerta)' : 'var(--exito)';
-      const txt = errs ? `✗ ${errs} problema(s)` : warns ? `⚠ ${warns} aviso(s)` : '✓ Listo';
-      document.getElementById('check-body').innerHTML = `
-    <div style="padding:12px 16px;border-radius:12px;background:${bg};color:${col};font-weight:700;margin-bottom:16px">${txt}</div>
-    ${items.map(i => `<div style="display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid var(--borde)"><div style="width:10px;height:10px;border-radius:50%;margin-top:4px;background:${i.e === 'ok' ? 'var(--exito)' : i.e === 'warn' ? '#EAB308' : 'var(--error)'}"></div><div>${esc(i.m)}</div></div>`).join('')}`;
-    }
-
-    /* ============================================================
-       SERVICE WORKER + CONEXIÓN
-       ============================================================ */
-    async function registerSW() {
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-        reg.addEventListener('updatefound', () => {
-          const w = reg.installing;
-          if (!w) return;
-          w.addEventListener('statechange', () => {
-            if (w.state === 'installed' && navigator.serviceWorker.controller) {
-              toast('Nueva versión disponible. Recargando…', 'alerta');
-              setTimeout(() => location.reload(), 1500);
-            }
-          });
-        });
-        // Escuchar mensajes del SW (background sync)
-        navigator.serviceWorker.addEventListener('message', event => {
-          if (event.data?.type === 'SYNC_NOW') replayQueue();
-        });
-      } catch (e) {
-        console.warn('[SW] registro falló:', e);
-      }
-    }
-
-    function setupConnectivity() {
-      window.addEventListener('online', async () => {
-        toast('🌐 Conexión restaurada', 'exito');
-        await replayQueue();
-        await cargarDatos();
-        suscribir();
-        render();
-      });
-      window.addEventListener('offline', () => {
-        toast('📵 Sin conexión — modo offline activo', 'alerta');
-        updateQueueBadge();
-      });
-      document.getElementById('conn-badge').onclick = async () => {
-        if (!navigator.onLine) {
-          toast('Sin conexión. Se reintentará automáticamente al reconectar.');
-          return;
-        }
-        if (S.queueCount > 0) await replayQueue();
-        else toast('Todo sincronizado', 'exito');
-      };
-    }
-
-    async function tryBackgroundSync() {
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        if ('sync' in reg) await reg.sync.register('sync-pending-ops');
-      } catch (e) { /* fallback silencioso */ }
-    }
-
-    /* ============================================================
-       EVENTOS
-       ============================================================ */
-    document.getElementById('login-btn').onclick = async () => {
-      const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-pass').value;
-      const err = document.getElementById('login-err');
-      err.classList.remove('on');
-      if (!email || !pass) { err.textContent = 'Completa ambos campos'; err.classList.add('on'); return; }
-      const btn = document.getElementById('login-btn'); btn.disabled = true; btn.textContent = 'Verificando…';
-      const r = await login(email, pass);
-      btn.disabled = false; btn.textContent = 'Iniciar sesión';
-      if (!r.ok) { err.textContent = r.error; err.classList.add('on'); return; }
-      await cargarDatos();
-      document.getElementById('login').hidden = true;
-      document.getElementById('app').hidden = false;
-      await render();
-      suscribir();
-      await replayQueue();
-    };
-
-    document.getElementById('login-pass').onkeydown = e => { if (e.key === 'Enter') document.getElementById('login-btn').click(); };
-    document.getElementById('f-limpiar').onclick = limpiarFirma;
-    document.getElementById('f-cancelar').onclick = () => { document.getElementById('m-firma').hidden = true; firmaData = null; };
-    document.getElementById('f-aplicar').onclick = aplicarFirma;
-    document.getElementById('p-cerrar').onclick = () => { document.getElementById('m-punch').hidden = true; };
-    document.getElementById('p-guardar').onclick = guardarPunch;
-    document.getElementById('c-cerrar').onclick = () => { document.getElementById('m-check').hidden = true; };
-    document.getElementById('c-imprimir').onclick = () => { document.getElementById('m-check').hidden = true; window.print(); };
-    document.getElementById('btn-print').onclick = () => window.print();
-    document.getElementById('notif-btn').onclick = () => {
-      const panel = document.getElementById('notif-panel');
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) renderNotifPanel();
-    };
-
-    /* ============================================================
-       INIT
-       ============================================================ */
-    (async () => {
-      inicializarFirma();
-      registerSW();
-      setupConnectivity();
-      updateQueueBadge();
-
-      // Verificar sesión existente
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          S.user = session.user;
-          await cargarPerfil().catch(() => { });
-          await cargarDatos();
-          document.getElementById('login').hidden = true;
-          document.getElementById('app').hidden = false;
-          await render();
-          suscribir();
-          await replayQueue();
-          await tryBackgroundSync();
-        }
-      } catch (e) {
-        // Sin red al cargar: intentar desde cache
-        const ok = loadSnapshot();
-        if (ok) {
-          document.getElementById('login').hidden = true;
-          document.getElementById('app').hidden = false;
-          await render();
-          toast('Modo offline activo', 'alerta');
-        }
-      }
-    })();
-  </script>
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if(session){
+    S.user = session.user;
+    const { data: prof } = await sb.from('profiles').select('*').eq('id', S.user.id).single();
+    S.profile = prof;
+    await cargarDatos();
+    document.getElementById('login').hidden = true;
+    document.getElementById('app').hidden = false;
+    await render();
+  }
+})();
+</script>
 </body>
-
 </html>
