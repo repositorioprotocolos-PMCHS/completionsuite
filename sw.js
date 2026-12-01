@@ -15,8 +15,7 @@ const CACHE_API   = `csuite-${VERSION}-api`;
 
 const SHELL_ASSETS = [
   './',
-  './index.html',
-  './manifest.webmanifest'
+  './index.html'
 ];
 
 const SDK_ASSETS = [
