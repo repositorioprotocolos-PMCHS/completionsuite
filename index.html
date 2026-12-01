@@ -3,31 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CompletionSuite · v13</title>
+<title>CompletionSuite · MCHS</title>
 <meta name="theme-color" content="#1F3864">
-<link rel="manifest" id="manifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-/* [Se mantiene el CSS de la v12] */
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#EEF1F7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;color:#0F172A;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:#EEF1F7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;color:#0F172A;-webkit-font-smoothing:antialiased;letter-spacing:-.006em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
+*:focus-visible{outline:2px solid #4A6DB5;outline-offset:2px}
 :root{--marca:#1F3864;--marca-2:#2E5496;--marca-3:#4A6DB5;--superficie:#fff;--superficie-2:#F5F7FB;--texto-2:#64748B;--texto-3:#94A3B8;--borde:rgba(15,23,42,.08);--borde-2:rgba(15,23,42,.14);--exito:#12823E;--exito-bg:#E7F5EC;--alerta:#B45309;--alerta-bg:#FEF3C7;--error:#B3261E;--error-bg:#FDECEC;--s1:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.06);--s3:0 24px 60px rgba(15,23,42,.18);--resorte:cubic-bezier(.32,.72,0,1)}
 
+/* --- LOGIN --- */
 .login{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#1F3864 0%,#2E5496 100%);display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{background:#fff;border-radius:20px;padding:40px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);animation:in .4s var(--resorte)}
+@keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 .login-card .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--marca),var(--marca-3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px;margin:0 auto 20px}
 .login-card h2{margin:0 0 6px;font-size:22px;font-weight:700;text-align:center}
 .login-card p{margin:0 0 28px;font-size:14px;color:var(--texto-2);text-align:center}
 .login-card label{display:block;font-size:11px;font-weight:600;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .login-card input{width:100%;padding:12px 14px;border:1px solid var(--borde-2);border-radius:10px;font-size:14px;margin-bottom:16px}
+.login-card input:focus{outline:none;border-color:var(--marca);box-shadow:0 0 0 3px rgba(31,56,100,.12)}
 .login-card button{width:100%;padding:13px;border:none;border-radius:10px;background:var(--marca);color:#fff;font-size:14px;font-weight:700}
+.login-card button:hover:not(:disabled){background:var(--marca-2)}
 .login-card .err{padding:10px 14px;background:var(--error-bg);color:var(--error);border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
 .login-card .err.on{display:block}
 
+/* --- ESTRUCTURA --- */
 .shell{display:flex;min-height:100vh}
 .sidebar{width:280px;background:var(--superficie);border-right:1px solid var(--borde);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
 .brand{padding:20px;border-bottom:1px solid var(--borde);display:flex;align-items:center;gap:10px}
@@ -49,6 +53,7 @@ button{cursor:pointer}
 .nav-sis{padding:4px 10px 4px 42px;font-size:12px;color:var(--texto-2);display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:6px}
 .nav-sis:hover{background:var(--superficie-2);color:#0F172A}
 .nav-sis.activo{background:rgba(74,109,181,.12);color:var(--marca);font-weight:600}
+.nav-sis .dot{width:6px;height:6px;border-radius:50%;background:var(--texto-3)}
 .foot{padding:14px 16px;border-top:1px solid var(--borde);display:flex;align-items:center;gap:10px;font-size:11px;color:var(--texto-2)}
 .foot .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--marca-3),var(--marca));color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .foot .inf{flex:1}
@@ -87,25 +92,80 @@ button{cursor:pointer}
 .bib-name{font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.2}
 .bib-meta{font-size:12px;color:var(--texto-2);display:flex;gap:10px}
 
+/* --- HOJA A4 (PROTOCOLO) --- */
+.protocolo{max-width:1200px;margin:0 auto}
+.prot-top{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.prot-title{flex:1;min-width:0}
+.prot-title h2{margin:0;font-size:20px;font-weight:700}
+.prot-title p{margin:2px 0 0;font-size:13px;color:var(--texto-2)}
+.hoja-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+.hoja{width:210mm;min-height:297mm;background:#fff;box-shadow:var(--s3);padding:15mm 15mm 20mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#111;position:relative;display:flex;flex-direction:column}
+.hoja-cont{flex:1;position:relative}
+.hoja-enc{display:grid;grid-template-columns:30mm 1fr 30mm;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--marca);margin-bottom:14px}
+.hoja-logo{height:22mm;border:1px solid #ccc;border-radius:3px;display:grid;place-items:center;font-size:7pt;color:#999;background:#fafafa;text-align:center;font-weight:600;padding:4px}
+.hoja-tit{text-align:center}
+.hoja-tit h1{margin:0;font-size:13pt;font-weight:700;color:var(--marca)}
+.hoja-tit p{margin:2px 0 0;font-size:9pt;color:#444}
+.hoja-info{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px;border:1px solid #333}
+.hoja-info>div{padding:5px 8px;border-right:1px solid #333;font-size:8.5pt}
+.hoja-info>div:last-child{border-right:none}
+.hoja-info label{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.04em;color:#666;margin-bottom:2px;font-weight:600}
+.hoja-info .val{font-family:monospace;font-size:9.5pt;font-weight:700;color:var(--marca)}
+.hoja-sec{margin-bottom:16px}
+.hoja-sec-t{background:var(--marca);color:#fff;padding:5px 10px;font-size:9pt;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+.hoja-campos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px}
+.campo{display:flex;flex-direction:column;gap:3px}
+.campo label{font-size:8pt;color:#555;font-weight:600}
+.campo input,.campo textarea{width:100%;padding:6px 8px;border:1px solid #c9ccd4;border-radius:3px;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#0000CD;font-weight:700;background:#fff}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--marca-3);background:#FFFBCC}
+.campo.ancho{grid-column:1/-1}
+.campo-ops{display:flex;gap:14px;padding:5px 0;flex-wrap:wrap}
+.campo-op{display:inline-flex;align-items:center;gap:5px;font-size:9pt;font-weight:500}
+.hoja-tabla{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}
+.hoja-tabla th{background:var(--superficie-2);padding:6px 8px;border:1px solid #333;font-weight:700;text-align:left;font-size:8pt}
+.hoja-tabla td{padding:5px 8px;border:1px solid #666;font-size:9pt}
+.hoja-tabla td input{width:100%;border:none;background:transparent;font-family:inherit;font-size:9pt;color:#0000CD;font-weight:700;padding:2px}
+.hoja-firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.firma-bq{text-align:center;display:flex;flex-direction:column;gap:4px}
+.firma-cv{height:60px;border-bottom:1px solid #333;position:relative;background:#fff;cursor:pointer;background-size:contain;background-repeat:no-repeat;background-position:center}
+.firma-cv.vacia::after{content:'Firmar aquí';position:absolute;inset:0;display:grid;place-items:center;font-size:8pt;color:#bbb;font-style:italic}
+.firma-cv.blog{cursor:not-allowed;opacity:.6}
+.firma-cv .ok{position:absolute;top:-8px;right:-4px;background:var(--exito);color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:700}
+.firma-n{font-size:8pt;color:#444;font-weight:600}
+.firma-r{font-size:7pt;color:#888;text-transform:uppercase;letter-spacing:.04em}
+
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-caja{background:#fff;border-radius:22px;box-shadow:var(--s3);max-width:640px;width:100%;padding:28px;max-height:92vh;overflow:auto}
+.modal-caja.grande{max-width:900px}
 .modal-caja h3{margin:0 0 6px;font-size:20px;font-weight:700}
 .modal-caja .nota{margin:0 0 18px;color:var(--texto-2);font-size:13px}
 .modal-acc{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 
+.firma-pad{border:2px dashed var(--borde-2);border-radius:12px;background:var(--superficie-2);height:200px;position:relative;overflow:hidden;touch-action:none}
+.firma-pad canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.firma-pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--texto-3);font-size:14px;pointer-events:none;font-style:italic}
+
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 12px 32px rgba(15,23,42,.3);z-index:200;animation:tin .3s var(--resorte)}
 .toast.exito{background:rgba(18,130,62,.95)}
 .toast.error{background:rgba(179,38,30,.95)}
-.toast.alerta{background:rgba(180,83,9,.95)}
 @keyframes tin{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
 
 .load{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;gap:10px}
 .load::before{content:'';width:24px;height:24px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+@media print{
+  body{background:#fff}.sidebar,.topbar,.prot-top,.toast,.modal,.no-print,.login,.load{display:none!important}
+  .shell{display:block}.content{padding:0;max-width:none}
+  .hoja-wrap{gap:0}.hoja{box-shadow:none;width:210mm;min-height:297mm;padding:15mm 15mm 20mm;margin:0;break-after:page}
+  .campo input,.campo textarea,.hoja-tabla td input{background:transparent!important;color:#0000CD!important;font-weight:700!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:A4;margin:0}
 </style>
 </head>
 <body>
 
+<!-- LOGIN -->
 <div class="login" id="login">
   <div class="login-card">
     <div class="logo">C</div>
@@ -120,9 +180,10 @@ button{cursor:pointer}
   </div>
 </div>
 
+<!-- APP PRINCIPAL -->
 <div class="shell" id="app" hidden>
   <aside class="sidebar">
-    <div class="brand"><div class="logo">C</div><div><h2>CompletionSuite</h2><p>v13 · Importador Real</p></div></div>
+    <div class="brand"><div class="logo">C</div><div><h2>CompletionSuite</h2><p>v14 · Base Completa</p></div></div>
     <div class="proy-sel"><label>Proyecto activo</label><select id="sel-proy"></select></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot" id="foot"></div>
@@ -138,25 +199,39 @@ button{cursor:pointer}
   </main>
 </div>
 
+<!-- MODAL DE FIRMA -->
+<div class="modal" id="m-firma" hidden><div class="modal-caja">
+  <h3>Firma</h3><p class="nota">Se guardará con hash SHA-256 verificable.</p>
+  <div class="firma-pad" id="firma-pad"><canvas id="firma-cv"></canvas><div class="ph">Dibuja tu firma</div></div>
+  <div class="modal-acc"><button class="btn" id="f-limpiar">Limpiar</button><button class="btn" id="f-cancelar">Cancelar</button><button class="btn primario" id="f-aplicar">Aplicar</button></div>
+</div></div>
+
 <!-- MODAL DE IMPORTAR EXCEL -->
 <div class="modal" id="m-import" hidden><div class="modal-caja">
   <h3>Importar Listado desde Excel</h3>
-  <p class="nota">Sube tu archivo .xlsx con el listado maestro (Código, Registro, Nombre, Especialidad).</p>
+  <p class="nota">Sube tu archivo con las columnas: <b>CÓDIGO PROTOCOLO, NOMBRE PROTOCOLO, ESPECIALIDAD</b>.</p>
   <input type="file" id="excel-file" accept=".xlsx, .xls" style="margin-bottom:20px; display:block; padding:10px; border:1px dashed #ccc; width:100%">
-  <div class="modal-acc"><button class="btn" id="i-cerrar">Cancelar</button><button class="btn primario" id="i-procesar">Procesar e Importar 58 Protocolos</button></div>
+  <div class="modal-acc"><button class="btn" id="i-cerrar">Cancelar</button><button class="btn primario" id="i-procesar">Procesar e Importar</button></div>
 </div></div>
 
 <script>
+/* ============================================================
+   CONFIGURACIÓN SUPABASE
+   ============================================================ */
 const SUPABASE_URL = 'https://exngjtjsydjozfhoqxnnl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_epWgKaZDpBro05kj1aiQUA_t2oCwIEx';
 
 const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
 
+/* ============================================================
+   ESTADO GLOBAL
+   ============================================================ */
 const S = {
   user:null, profile:null, proyId:null, vista:{tipo:'dashboard'},
   proyectos:[], fases:[], disciplinas:[], sistemas:[], actividades:[],
-  protocolos:[], itrs:[], faseCol:{}, discCol:{}
+  protocolos:[], itrs:[], punch:[], perfiles:[],
+  faseCol:{}, discCol:{}
 };
 
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -167,26 +242,37 @@ function toast(msg, tipo=''){
   const el = document.createElement('div'); el.className = 'toast '+(tipo||''); el.textContent = msg;
   document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
 }
+
 function load(on){
   let el = document.getElementById('load');
   if(on){ if(!el){ el = document.createElement('div'); el.id='load'; el.className='load'; el.textContent='Procesando…'; document.body.appendChild(el); } }
   else if(el) el.remove();
 }
 
+async function sha256(t){
+  const b = new TextEncoder().encode(t);
+  const h = await crypto.subtle.digest('SHA-256', b);
+  return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+/* ============================================================
+   CARGA DE DATOS Y NAVEGACIÓN
+   ============================================================ */
 async function cargarDatos(){
-  if(!navigator.onLine) return;
-  const [p,f,d,s,a,pr,i] = await Promise.all([
+  if(!navigator.onLine) { toast('Sin conexión', 'error'); return; }
+  const [p,f,d,s,a,pr,i,pe] = await Promise.all([
     sb.from('proyectos').select('*').order('nombre'),
     sb.from('fases').select('*').order('orden'),
     sb.from('disciplinas').select('*').order('orden'),
     sb.from('sistemas').select('*').order('orden'),
     sb.from('actividades').select('*').order('orden'),
     sb.from('protocolos').select('*').order('codigo'),
-    sb.from('itrs').select('*')
+    sb.from('itrs').select('*'),
+    sb.from('profiles').select('*')
   ]);
   S.proyectos = p.data||[]; S.fases = f.data||[]; S.disciplinas = d.data||[];
   S.sistemas = s.data||[]; S.actividades = a.data||[]; S.protocolos = pr.data||[];
-  S.itrs = i.data||[];
+  S.itrs = i.data||[]; S.perfiles = pe.data||[];
   if(!S.proyId && S.proyectos.length) S.proyId = S.proyectos[0].id;
 }
 
@@ -225,7 +311,7 @@ function renderSidebar(){
   nav.querySelectorAll('[data-a]').forEach(el => el.onclick = () => { S.vista = {tipo:el.dataset.a}; render(); });
   nav.querySelectorAll('.nav-fase').forEach(el => el.onclick = () => { S.faseCol[el.dataset.f] = !S.faseCol[el.dataset.f]; renderSidebar(); });
   nav.querySelectorAll('.nav-disc').forEach(el => el.onclick = () => { const k = el.dataset.f+'::'+el.dataset.d; S.discCol[k] = !S.discCol[k]; renderSidebar(); });
-  nav.querySelectorAll('.nav-sis').forEach(el => el.onclick = () => { S.vista = {tipo:'sistema', faseId:el.dataset.f, discId:el.dataset.d, sistemaId:el.dataset.s}; render(); });
+  nav.querySelectorAll('.nav-sis').forEach(el => el.onclick = () => { S.vista = {tipo:'sistema', sistemaId:el.dataset.s}; render(); });
 
   const f = document.getElementById('foot');
   if(S.profile){
@@ -235,6 +321,9 @@ function renderSidebar(){
   }
 }
 
+/* ============================================================
+   RUTAS Y VISTAS
+   ============================================================ */
 async function render(){
   renderSidebar();
   const c = document.getElementById('content');
@@ -248,7 +337,7 @@ async function render(){
         <div class="kpi"><div class="kpi-val">${S.itrs.length}</div><div class="kpi-lbl">Total ITRs</div></div>
         <div class="kpi" style="--marca-3:var(--exito)"><div class="kpi-val">${S.protocolos.length}</div><div class="kpi-lbl">Protocolos en Biblioteca</div></div>
       </div>
-      <div class="card"><p style="text-align:center;padding:20px;color:var(--texto-2)">Ve a la Biblioteca para importar tu archivo Excel.</p></div>
+      <div class="card"><p style="text-align:center;padding:20px;color:var(--texto-2)">Ve a la Biblioteca para importar tu archivo Excel o navega por la jerarquía.</p></div>
     `;
   }
   else if(v.tipo === 'biblioteca'){ 
@@ -256,7 +345,7 @@ async function render(){
     let html = `<div class="card">
       <div class="card-h">
         <h3>Protocolos Registrados (${S.protocolos.length})</h3>
-        <button class="btn primario" id="btn-import-excel">📥 Importar Excel Maestro</button>
+        <button class="btn primario" id="btn-import-excel">📥 Importar Excel</button>
       </div>
       <div class="bib-grid">`;
     
@@ -284,11 +373,13 @@ async function render(){
   else if(v.tipo === 'sistema'){ 
     const s = S.sistemas.find(x => x.id === v.sistemaId); 
     t.textContent = s?.nombre || ''; 
-    c.innerHTML = `<div class="card"><div class="card-h"><h3>${esc(s.nombre)}</h3></div><p style="color:var(--texto-2)">Módulo de actividades en construcción.</p></div>`;
+    c.innerHTML = `<div class="card"><div class="card-h"><h3>${esc(s.nombre)}</h3></div><p style="color:var(--texto-2)">Módulo en construcción.</p></div>`;
   }
 }
 
-// --- LÓGICA DE IMPORTACIÓN ADAPTADA A TU EXCEL ---
+/* ============================================================
+   IMPORTADOR DE EXCEL ADAPTADO A TU ARCHIVO
+   ============================================================ */
 document.getElementById('i-cerrar').onclick = () => document.getElementById('m-import').hidden = true;
 
 document.getElementById('i-procesar').onclick = async () => {
@@ -310,7 +401,7 @@ document.getElementById('i-procesar').onclick = async () => {
 
       const protocolosAInsertar = [];
 
-      // Adaptado exactamente a las columnas de "Listado de Protocolos 132.xlsx"
+      // Adaptado a las columnas del archivo real del usuario
       rows.forEach(row => {
         const codigo = row['CÓDIGO PROTOCOLO'] || row['CODIGO PROTOCOLO'];
         if (!codigo) return;
@@ -323,24 +414,20 @@ document.getElementById('i-procesar').onclick = async () => {
           proyecto_id: S.proyId,
           codigo: String(codigo).trim(),
           nombre: String(nombre).trim(),
-          fase: 'Construcción', // Por defecto
+          fase: 'Construcción',
           disciplina: String(especialidad).trim(),
-          secciones: [{ titulo: '1. Registro / Observaciones', campos: [] }], // Sección vacía para llenar después
+          secciones: [{ titulo: '1. Registro / Observaciones', campos: [] }],
           firmas: [{rol: 'Ejecutor', nombre: 'Por definir'}, {rol: 'Supervisor', nombre: 'Por definir'}],
           es_custom: true
         });
       });
 
-      if (protocolosAInsertar.length === 0) {
-        throw new Error('No se encontraron códigos válidos en la columna "CÓDIGO PROTOCOLO"');
-      }
+      if (protocolosAInsertar.length === 0) throw new Error('No se encontraron códigos válidos en la columna "CÓDIGO PROTOCOLO"');
 
-      // Limpiar duplicados en el mismo archivo (por si el índice viene duplicado)
       const unicos = {};
       protocolosAInsertar.forEach(p => unicos[p.codigo] = p);
       const aInsertarFinal = Object.values(unicos);
 
-      // Insertar en Supabase
       const { error } = await sb.from('protocolos').upsert(aInsertarFinal, { onConflict: 'id' });
       if (error) throw error;
 
@@ -359,7 +446,9 @@ document.getElementById('i-procesar').onclick = async () => {
   reader.readAsArrayBuffer(file);
 };
 
-// --- INICIO ---
+/* ============================================================
+   INICIALIZACIÓN Y LOGIN
+   ============================================================ */
 document.getElementById('login-btn').onclick = async () => {
   const email = document.getElementById('login-email').value.trim();
   const pass = document.getElementById('login-pass').value;
